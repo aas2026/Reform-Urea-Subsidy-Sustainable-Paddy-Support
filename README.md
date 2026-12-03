@@ -10,12 +10,23 @@ See `BRIEF.md` for the full brief and acceptance criteria.
 
 ## Run it
 
+Node.js 22 LTS (see `.nvmrc`).
+
 ```bash
-npm install
-npm run dev     # http://localhost:3000
-npm test        # scoring checks
-npm run build   # production build (what Vercel runs)
+npm ci               # install exactly what package-lock.json lists
+npm run dev          # http://localhost:3000
+npm run check        # lint, type check, unit tests, production build
+npm run test:e2e     # BRIEF.md acceptance checks in a real browser (laptop and phone sizes)
 ```
+
+First time running the browser tests: `npx playwright install chromium`.
+
+## How we work
+
+- House rules for AI agents: `AGENTS.md` (Claude reads it through `CLAUDE.md`).
+- Architecture and definition of done: `docs/ARCHITECTURE.md`.
+- Every change goes on a branch and through a pull request. GitHub Actions runs `npm run check` and the browser tests. A different AI model reviews the diff before merging.
+- Merging to `main` deploys production on Vercel. Run `docs/SMOKE-TEST.md` on the preview first.
 
 ## Changing weights and activity points
 
@@ -32,7 +43,10 @@ complete checklist scores 100.
 
 ## Deploy on Vercel
 
-Import the GitHub repository at https://vercel.com/new. Vercel detects Next.js; no settings
-or environment variables are needed.
+Import the GitHub repository at https://vercel.com/new. Vercel detects Next.js; keep the
+default root directory and use `main` as the production branch. No environment variables are
+needed. Each pull request gets its own preview URL; check it with `docs/SMOKE-TEST.md`. The page
+is static and served from Vercel's CDN, so there is no server region to choose. If server code is
+added later, pin it to Singapore (`sin1`).
 
 All farmer, plot and season data is fictional.

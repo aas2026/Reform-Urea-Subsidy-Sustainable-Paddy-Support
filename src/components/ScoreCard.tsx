@@ -6,6 +6,7 @@ import { categorySubtotal, maxScore, ratingBand, totalScore } from "@/lib/score"
 import { bandLabelKey } from "@/i18n/dictionary";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import AppBar from "./AppBar";
+import HowScoreWorks from "./HowScoreWorks";
 
 export default function ScoreCard() {
   const { t, pick } = useLanguage();
@@ -57,6 +58,8 @@ export default function ScoreCard() {
           {t("demoNotice")}
         </p>
       )}
+
+      <HowScoreWorks />
 
       <section className="profile" aria-label={t("profileLabel")}>
         <dl>

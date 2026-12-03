@@ -23,6 +23,26 @@ describe("score card configuration", () => {
   });
 });
 
+describe("BRIEF.md acceptance checks", () => {
+  const soil = categories.find((c) => c.id === "soil-health")!;
+  it("checking only the soil test gives soil health 10/25 and 10/100 overall", () => {
+    const sel = new Set(["soil-test"]);
+    expect(categorySubtotal(soil, sel)).toBe(10);
+    expect(totalScore(categories, sel)).toBe(10);
+  });
+  it("checking both soil health activities gives 25/25 and 25/100 overall", () => {
+    const sel = new Set(["soil-test", "soil-results"]);
+    expect(categorySubtotal(soil, sel)).toBe(25);
+    expect(totalScore(categories, sel)).toBe(25);
+  });
+  it("unchecking an activity removes its points", () => {
+    const sel = new Set(["soil-test", "soil-results"]);
+    sel.delete("soil-results");
+    expect(categorySubtotal(soil, sel)).toBe(10);
+    expect(totalScore(categories, sel)).toBe(10);
+  });
+});
+
 describe("scoring", () => {
   it("scores 0 when nothing is checked", () => {
     const none = new Set<string>();

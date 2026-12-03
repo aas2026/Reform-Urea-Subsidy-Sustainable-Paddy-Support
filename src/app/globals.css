@@ -70,7 +70,14 @@ h1 { margin: 4px 0 0; font-size: 1.6rem; }
   padding: 8px 0; cursor: pointer;
 }
 .card input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent); }
-.points { color: var(--muted); font-variant-numeric: tabular-nums; }
+.points { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.points.earned { color: var(--accent); font-weight: 700; }
+@media (max-width: 480px) {
+  .page { padding: 16px 12px 32px; }
+  h1 { font-size: 1.35rem; }
+  .total { width: 100%; }
+  .grid { grid-template-columns: 1fr; }
+}
 .footer {
   display: flex; flex-wrap: wrap; gap: 16px; align-items: center;
   justify-content: space-between; margin-top: 20px; color: var(--muted); font-size: 0.85rem;

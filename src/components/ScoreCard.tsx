@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { categories, farmer, DRAFT_ACTIVITY_POINTS } from "@/data/scorecard";
+import { categories, farmer, DEMO_DEFAULTS } from "@/data/scorecard";
 import { categorySubtotal, maxScore, totalScore } from "@/lib/score";
 
 export default function ScoreCard() {
@@ -38,10 +38,10 @@ export default function ScoreCard() {
         </div>
       </header>
 
-      {DRAFT_ACTIVITY_POINTS && (
+      {DEMO_DEFAULTS && (
         <p className="notice" role="note">
-          Category weights follow the capstone slide. Activity points are draft demo
-          values.
+          Demo score. Category weights follow the capstone slide; activity points are
+          proposed demo defaults to be confirmed with the pilot team.
         </p>
       )}
 
@@ -76,7 +76,12 @@ export default function ScoreCard() {
                         onChange={() => toggle(a.id)}
                       />
                       <span className="activity">{a.label}</span>
-                      <span className="points">+{a.points}</span>
+                      <span
+                        className={checked.has(a.id) ? "points earned" : "points"}
+                        data-testid={`points-${a.id}`}
+                      >
+                        {checked.has(a.id) ? a.points : 0} / {a.points}
+                      </span>
                     </label>
                   </li>
                 ))}
@@ -90,7 +95,7 @@ export default function ScoreCard() {
         <button type="button" className="reset" onClick={() => setChecked(new Set())}>
           Reset
         </button>
-        <p>All farmer, plot and season details are fictional.</p>
+        <p>Sample data only. Selections reset on reload. All farmer, plot and season details are fictional.</p>
       </footer>
     </main>
   );

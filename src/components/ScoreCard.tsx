@@ -23,8 +23,7 @@ export default function ScoreCard() {
     <main className="page">
       <header className="header">
         <div>
-          <p className="eyebrow">Reform Urea Subsidy · Sustainable Paddy Support</p>
-          <h1>Sustainable paddy score card</h1>
+          <h1>My Paddy Field</h1>
         </div>
         <div className="total" aria-live="polite">
           <span className="total-label">Total score</span>

@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Sustainable Paddy Score Card · IADA Seberang Perak",
-  description:
-    "Capstone MVP: Reform Urea Subsidy, Sustainable Paddy Support at IADA Seberang Perak.",
+  title: "My Paddy Field",
+  description: "Sustainable paddy score card demo for IADA Seberang Perak field officers.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

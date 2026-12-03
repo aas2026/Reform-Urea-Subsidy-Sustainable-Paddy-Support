@@ -190,7 +190,7 @@ Each of these would add a server, a database and personal data. Adding any of th
 
 ## 12. Agreed tickets (build order)
 
-Each ticket is a GitHub Issue, names the section it implements, and uses the definition of done in section 10 (including item 8). One ticket, one pull request.
+Each ticket is a GitHub Issue (listed with links in `docs/TICKETS.md`), names the section it implements, and uses the definition of done in section 10 (including item 8). One ticket, one pull request.
 
 | # | Ticket | Implements | Notes |
 |---|---|---|---|

@@ -18,15 +18,15 @@ test("score card switches language, keeps ticks, and remembers the choice", asyn
   await page.getByLabel("Complete a soil test").check();
 
   await page.getByRole("button", { name: "BM, Bahasa Melayu" }).click();
-  await expect(page.getByText("Kesihatan tanah")).toBeVisible();
+  await expect(page.getByText("Kesihatan tanah", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Jalankan ujian tanah")).toBeChecked();
   await expect(page.getByTestId("total")).toHaveText("10 / 100");
   await expect(page.getByRole("button", { name: "Log keluar" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "ms");
 
   await page.reload();
-  await expect(page.getByText("Kesihatan tanah")).toBeVisible();
+  await expect(page.getByText("Kesihatan tanah", { exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: "EN, English" }).click();
-  await expect(page.getByText("Soil health")).toBeVisible();
+  await expect(page.getByText("Soil health", { exact: true })).toBeVisible();
 });

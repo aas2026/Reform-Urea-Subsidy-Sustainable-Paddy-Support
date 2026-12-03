@@ -1,0 +1,16 @@
+# Tickets (build order)
+
+The plan lives in `docs/ARCHITECTURE.md`; each ticket implements one section of it (section 12 has the same list). New ideas go into ARCHITECTURE.md first, then become a ticket here. Every ticket uses the definition of done in ARCHITECTURE.md section 10.
+
+| # | Ticket | ARCHITECTURE.md section | Status |
+|---|---|---|---|
+| 1 | [Rating band from total score](https://github.com/aas2026/Reform-Urea-Subsidy-Sustainable-Paddy-Support/issues/1) | 5.1 | Next |
+| 2 | [“How the score works” panel for reviewers](https://github.com/aas2026/Reform-Urea-Subsidy-Sustainable-Paddy-Support/issues/2) | 5.2 | Planned |
+| 3 | [Soil and burning guidance from the slide (not scored)](https://github.com/aas2026/Reform-Urea-Subsidy-Sustainable-Paddy-Support/issues/3) | 4.1 | Planned |
+| 4 | [Print/PDF summary via browser print](https://github.com/aas2026/Reform-Urea-Subsidy-Sustainable-Paddy-Support/issues/4) | 7 | Deferred until after the capstone presentation |
+| 5 | [Confirm activity points and bands with pilot team, then DEMO_DEFAULTS=false](https://github.com/aas2026/Reform-Urea-Subsidy-Sustainable-Paddy-Support/issues/5) | 4, 5.1, 11 | Needs the pilot team |
+| 6 | [Review Bahasa Melayu terms with supervisor or IADA officer](https://github.com/aas2026/Reform-Urea-Subsidy-Sustainable-Paddy-Support/issues/6) | 11 | Needs the reviewer |
+| 7 | [Phone and accessibility pass with a field officer](https://github.com/aas2026/Reform-Urea-Subsidy-Sustainable-Paddy-Support/issues/7) | 3, 9, 11 | Needs a field officer |
+| 8 | [README and demo script polish](https://github.com/aas2026/Reform-Urea-Subsidy-Sustainable-Paddy-Support/issues/8) | 9 | Last |
+
+Close the issue in the pull request that finishes it (`Closes #N`), and update the Status column in the same pull request.

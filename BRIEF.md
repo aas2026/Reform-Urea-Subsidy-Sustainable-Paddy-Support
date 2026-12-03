@@ -3,7 +3,7 @@
 
 **Pilot location:** IADA Seberang Perak, Malaysia  
 **Primary user:** Field officer reviewing a farmer’s activities for one planting season  
-**Status:** Capstone MVP draft
+**Status:** Capstone MVP draft (updated 3 December 2026 to match the agreed tickets in `docs/ARCHITECTURE.md` section 12)
 
 ## Purpose
 
@@ -24,6 +24,18 @@ Future work includes accounts, shared records, evidence uploads, multi-plot repo
 3. **Update the score immediately.** Display the points earned for each activity, each category subtotal, and the overall score out of 100. Unchecking an activity removes its points.
 4. **Reset the demonstration.** Provide a button that clears every selection and returns the score to 0.
 
+Added after the first draft (already built):
+
+5. **Demo sign-in.** One fictional field officer account signs in before the score card opens. It is a demo gate, not real security, and stores nothing.
+6. **English and Bahasa Melayu.** Every label is available in both languages; switching keeps the ticked activities.
+
+Agreed next (build order and details in `docs/ARCHITECTURE.md` section 12):
+
+7. **Show a rating band.** Show a practice rating band beside the total (section 5.1). The label describes practice, never eligibility.
+8. **Explain how the score works.** A panel a reviewer can open to see how points, subtotals, the total and the band are worked out (section 5.2).
+9. **Show the slide's field guidance.** Under Soil health, the target soil pH of 5.3 to 6.1; under Straw recycling, no open burning. This is guidance text only and earns no points (section 4.1).
+10. **Print a one-page summary** using the browser's print, with no server code. Deferred until after the capstone presentation.
+
 ## Scoring
 
 The category weights come from the capstone slide. The activity descriptions and individual point allocations below are proposed demo defaults. Confirm them with the pilot team before field use.
@@ -38,6 +50,10 @@ The category weights come from the capstone slide. The activity descriptions and
 | **Total** | **100** | |
 
 Each checked activity earns its full assigned points. Each unchecked activity earns zero. Add the earned points within each category to get its subtotal, then add the five subtotals to get the overall score. For example, checking both soil health activities earns 25/25 for soil health and 25/100 overall if every other activity is unchecked.
+
+The slide's soil pH target and "no open burning" are shown as guidance, not as scored activities, so the weights and points above stay the same.
+
+**Rating band (proposed demo defaults, confirm with the pilot team):** 80 to 100 Strong practice; 60 to 79 Good practice; 40 to 59 Developing practice; 0 to 39 Getting started. The band summarises activity completion. It never says a farmer is eligible, approved or rejected, even though the slide's example reads "Good (Eligible for incentive)".
 
 The score measures activity completion. Recording yield and income earns points for documenting those outcomes. Comparing their values against a baseline is a separate pilot evaluation task. The slide’s 78.8 is an illustrative score from its category-rating example. This MVP uses checklist points and displays the result as a demo score.
 
@@ -81,3 +97,7 @@ Import the GitHub repository as a Vercel project and use the Next.js framework p
 | Reset or reload | All selections clear and the score returns to 0/100. |
 | Review on a phone-sized screen | Activity labels, checkboxes, and scores are readable and usable. |
 | Review the deployed demo with a field officer | The officer can complete the checklist and explain where the score came from. |
+| Rating band (once built) | 0/100 shows "Getting started", 60/100 shows "Good practice", 100/100 shows "Strong practice". No label mentions eligibility. |
+| How the score works (once built) | Opening the panel shows the same points, weights and bands the score uses, in EN and BM. |
+| Field guidance (once built) | Soil health shows the pH 5.3 to 6.1 target and Straw recycling shows "no open burning", with no checkbox; ticking everything still gives 100/100. |
+| Print summary (after the presentation) | The browser's print preview shows the sample case, ticked activities, subtotals, total and band on one A4 page. |

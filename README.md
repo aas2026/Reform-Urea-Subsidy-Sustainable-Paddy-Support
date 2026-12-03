@@ -11,6 +11,9 @@ The account is fictional and printed on the sign-in page on purpose: it is a dem
 
 See `BRIEF.md` for the full brief and acceptance criteria.
 
+The clickable design prototype (all screens, EN / BM, no server) ships with the app at
+`/prototype`, from `public/prototype/index.html`.
+
 ## Run it
 
 Node.js 22 LTS (see `.nvmrc`).
@@ -49,6 +52,7 @@ complete checklist scores 100.
 
 ## Deploy on Vercel
 
+Every deploy goes through GitHub: Vercel builds from the repository, never from direct uploads.
 Import the GitHub repository at https://vercel.com/new. Vercel detects Next.js; keep the
 default root directory and use `main` as the production branch. No environment variables are
 needed. Each pull request gets its own preview URL; check it with `docs/SMOKE-TEST.md`. Pages are

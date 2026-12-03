@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Paddy Field prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/*
+VOICE: calm field-office tool, plain words, nothing decorative.
+IDEA: the officer's clipboard checklist, made digital.
+PICTURE: the working sign-in form and score card themselves.
+COLOUR and TYPE: paddy green accent on white/cream, deep green night; Inter.
+LAYOUT: thin prototype bar on top, then the app screen exactly as it would ship.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f7f2,#0f1510);--card:light-dark(#fff,#18211a);--ink:light-dark(#1d2a1f,#e6ede4);
+--muted:light-dark(#5b6b5e,#a3b3a5);--line:light-dark(#dfe5da,#2b382d);--accent:light-dark(#2f7d32,#6cc070);
+--accent-ink:light-dark(#fff,#0f1510);--soft:light-dark(#e5f1e3,#22331f);--warn:light-dark(#fff6db,#2e2a17);--warn-line:light-dark(#f0dfa6,#5a4f22);
+--err:light-dark(#fdecea,#3a1a18);--err-line:light-dark(#f2b8b5,#7a3a35);--err-ink:light-dark(#8c1d18,#ffb4ab);
+--bar:light-dark(#1d2a1f,#050806)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit}
+.proto{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px max(4vw,12px);background:var(--soft);border-bottom:1px dashed var(--accent);font-size:13px}
+.proto b{color:var(--accent);margin-right:4px}
+.proto a{color:var(--ink);text-decoration:none;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
+.proto a[aria-current=page]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-left:auto}
+.lang button{border:0;background:var(--card);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:13px;min-height:32px}
+.lang button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.lang.dark{border-color:#fff;margin-left:0}.lang.dark button{background:transparent;color:#fff}.lang.dark button[aria-pressed=true]{background:#fff;color:#1d2a1f}
+.lang.mini{margin-left:0;flex:none}
+.authtop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.view{display:none}.view.on{display:block}
+.page{max-width:1080px;margin:0 auto;padding:24px 20px 48px}
+.eyebrow{margin:0;color:var(--muted);font-size:.85rem}
+h1{margin:4px 0 0;font-size:1.6rem;line-height:1.15;text-wrap:balance}
+/* sign in */
+.auth{max-width:420px;margin:56px auto 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px 24px}
+.auth h1{font-size:1.45rem}.sub{color:var(--muted);margin:4px 0 20px}
+.field{display:block;margin-bottom:14px}.field span{display:block;font-weight:600;font-size:.9rem;margin-bottom:6px}
+.field input{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;font-size:16px;background:var(--bg);color:var(--ink);min-height:46px}
+.field input[aria-invalid=true]{border-color:var(--err-ink)}
+.btn{width:100%;min-height:46px;background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;font-weight:600;cursor:pointer}
+.err{background:var(--err);border:1px solid var(--err-line);color:var(--err-ink);border-radius:8px;padding:10px 12px;font-size:.92rem;margin-bottom:14px}
+.links{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;margin-top:16px;font-size:.9rem;color:var(--muted)}
+.links a{color:var(--accent)}
+.hint{margin-top:18px;padding:10px 12px;border:1px dashed var(--line);border-radius:8px;font-size:.85rem;color:var(--muted)}
+.hint code{color:var(--ink)}
+.foot{text-align:center;color:var(--muted);font-size:.8rem;margin-top:18px}
+/* app bar */
+.appbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:10px max(4vw,16px);background:var(--bar);color:#fff;font-size:14px}
+.appbar .who{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ghost{background:transparent;color:#fff;border:1px solid #fff;border-radius:6px;padding:6px 14px;cursor:pointer;min-height:36px}
+/* score card */
+.header{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end}
+.total{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-width:220px}
+.total small{display:block;color:var(--muted);font-size:.85rem}
+.total strong{font-size:clamp(2rem,6vw,2.4rem);font-variant-numeric:tabular-nums}
+.total strong span{font-size:1rem;color:var(--muted);font-weight:500}
+.meter{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent);transition:width .2s}
+.notice{background:var(--warn);border:1px solid var(--warn-line);border-radius:8px;padding:8px 12px;font-size:.9rem;margin:16px 0 0}
+.profile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-top:16px}
+.profile dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px 16px;margin:0}
+.profile dt{color:var(--muted);font-size:.8rem}.profile dd{margin:0;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.card h2{display:flex;justify-content:space-between;gap:8px;font-size:1rem;margin:0;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.sub-t{color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.card ul{list-style:none;padding:0;margin:4px 0 0}.card li+li{border-top:1px dashed var(--line)}
+.card label{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;padding:12px 0;cursor:pointer}
+.card input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--accent)}
+.pts{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}.pts.on{color:var(--accent);font-weight:700}
+.footer{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-top:20px;color:var(--muted);font-size:.85rem}
+.reset{background:var(--card);color:var(--ink);border:1px solid var(--ink);border-radius:8px;padding:10px 22px;cursor:pointer;min-height:44px;text-decoration:none;display:inline-block}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.nf{text-align:center;padding-top:72px}.nf p{color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+@media(max-width:600px){.page{padding:16px 12px 32px}h1{font-size:1.35rem}.total{width:100%}.auth{margin-top:24px}}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+</head>
+<body>
+<nav class="proto" aria-label="Prototype screens">
+  <b data-t="proto">Clickable prototype</b>
+  <a href="#sign-in" data-t="n1">1 Sign in</a>
+  <a href="#sign-in-error" data-t="n2">2 Sign-in error</a>
+  <a href="#score-card" data-t="n3">3 Score card</a>
+  <a href="#not-found" data-t="n4">4 Page not found</a>
+  <span class="lang" role="group" aria-label="Language / Bahasa"><button type="button" data-lang="en">English</button><button type="button" data-lang="ms">Bahasa Melayu</button></span>
+</nav>
+
+<section class="view" id="v-sign-in">
+  <main class="page">
+    <div class="auth">
+      <div class="authtop"><span></span><span class="lang mini" role="group" aria-label="Language / Bahasa"><button type="button" data-lang="en">EN</button><button type="button" data-lang="ms">BM</button></span></div>
+      <h1 data-t="signinTitle">Sign in to My Paddy Field</h1>
+      <p class="sub" data-t="signinSub">For IADA Seberang Perak field officers.</p>
+      <div class="err" id="err" role="alert" hidden data-t="err">That email and password don't match. Check them and try again.</div>
+      <form id="form" novalidate>
+        <label class="field"><span data-t="email">Email or staff ID</span><input id="email" autocomplete="username" value="officer.demo@example.com"></label>
+        <label class="field"><span data-t="pw">Password</span><input id="pw" type="password" autocomplete="current-password"></label>
+        <button class="btn" type="submit" data-t="signin">Sign in</button>
+      </form>
+      <div class="links"><a href="#not-found" data-t="forgot">Forgot password?</a><span data-t="access">Need access? Ask your supervisor.</span></div>
+      <p class="hint"><span data-t="hintA">Demo account for this prototype:</span> <code>officer.demo@example.com</code> <span data-t="hintB">with password</span> <code>demo1234</code>. <span data-t="hintC">Any other password shows the error screen.</span></p>
+    </div>
+    <p class="foot" data-t="foot">Demo system. All farmer, plot and season details are fictional.</p>
+  </main>
+</section>
+
+<section class="view" id="v-score-card">
+  <div class="appbar"><strong>My Paddy Field</strong>
+    <span class="who"><span><span data-t="as">Signed in as</span> <b>Officer Demo (FO-0001)</b></span><span class="lang dark" role="group" aria-label="Language / Bahasa"><button type="button" data-lang="en">EN</button><button type="button" data-lang="ms">BM</button></span><button class="ghost" id="out" type="button" data-t="out">Sign out</button></span></div>
+  <main class="page">
+    <div class="header">
+      <div><h1 data-t="cardTitle">My Paddy Field</h1></div>
+      <div class="total" aria-live="polite"><small data-t="total">Total score</small><strong id="tot">0<span> / 100</span></strong><div class="meter"><i id="bar" style="width:0"></i></div></div>
+    </div>
+    <p class="notice" data-t="notice">Demo score. Category weights follow the capstone slide; activity points are proposed demo defaults to be confirmed with the pilot team.</p>
+    <section class="profile" aria-label="Farmer, plot and season"><dl>
+      <div><dt data-t="farmer">Farmer</dt><dd>Encik Ahmad bin Ismail <span data-t="fictional">(fictional)</span></dd></div>
+      <div><dt data-t="farmerId">Farmer ID</dt><dd>SP-DEMO-0001</dd></div>
+      <div><dt data-t="plotId">Plot ID</dt><dd>SP-PLOT-B12</dd></div>
+      <div><dt data-t="plot">Plot</dt><dd><span data-t="block">Block B (sample)</span> · 1.2 ha</dd></div>
+      <div><dt data-t="season">Season</dt><dd>Musim Utama 2026/2027</dd></div>
+      <div><dt data-t="area">Scheme area</dt><dd>IADA Seberang Perak</dd></div>
+    </dl></section>
+    <section class="grid" id="grid"></section>
+    <div class="footer"><button class="reset" id="reset" type="button" data-t="reset">Reset</button><p data-t="footer">Sample data only. Selections reset on reload. All farmer, plot and season details are fictional.</p></div>
+  </main>
+</section>
+
+<section class="view" id="v-not-found">
+  <main class="page nf">
+    <h1 data-t="nfTitle">Page not found</h1>
+    <p data-t="nfText">This demo has only one page: the My Paddy Field score card.</p>
+    <a class="reset" href="#score-card" id="nf-link" data-t="nfLink">Go to the score card</a>
+  </main>
+</section>
+
+<script>
+{
+const cats=[
+ {id:"soil",name:["Soil health","Kesihatan tanah"],w:25,a:[["soil-test",["Complete a soil test","Jalankan ujian tanah"],10],["soil-results",["Record soil pH and nutrient results","Rekod keputusan pH dan nutrien tanah"],15]]},
+ {id:"fert",name:["Fertiliser efficiency","Kecekapan baja"],w:25,a:[["fert-rec",["Record the soil-based fertiliser recommendation","Rekod cadangan baja berdasarkan ujian tanah"],10],["fert-rate",["Follow the recommended application rate","Ikut kadar pembajaan yang disyorkan"],15]]},
+ {id:"straw",name:["Straw recycling","Kitar semula jerami"],w:20,a:[["straw-recycle",["Recycle paddy straw using an agreed method","Kitar semula jerami padi menggunakan kaedah yang dipersetujui"],15],["straw-record",["Record the recycling method and quantity","Rekod kaedah dan kuantiti kitar semula"],5]]},
+ {id:"out",name:["Farmer outcomes","Pencapaian petani"],w:20,a:[["yield",["Record harvest yield in t/ha","Rekod hasil tuaian dalam t/ha"],10],["income",["Record farm income for the season","Rekod pendapatan ladang bagi musim ini"],10]]},
+ {id:"env",name:["Environmental performance","Prestasi alam sekitar"],w:10,a:[["water",["Complete and record an agreed water-quality observation","Jalankan dan rekod pemerhatian kualiti air yang dipersetujui"],5],["bio",["Complete and record a field biodiversity observation","Jalankan dan rekod pemerhatian biodiversiti di sawah"],5]]}
+];
+const T={
+ proto:["Clickable prototype","Prototaip boleh klik"],n1:["1 Sign in","1 Log masuk"],n2:["2 Sign-in error","2 Ralat log masuk"],n3:["3 Score card","3 Kad skor"],n4:["4 Page not found","4 Halaman tidak dijumpai"],
+ signinTitle:["Sign in to My Paddy Field","Log masuk ke My Paddy Field"],signinSub:["For IADA Seberang Perak field officers.","Untuk pegawai lapangan IADA Seberang Perak."],
+ err:["That email and password don't match. Check them and try again.","E-mel dan kata laluan tidak sepadan. Sila semak dan cuba lagi."],
+ email:["Email or staff ID","E-mel atau ID kakitangan"],pw:["Password","Kata laluan"],signin:["Sign in","Log masuk"],
+ forgot:["Forgot password?","Lupa kata laluan?"],access:["Need access? Ask your supervisor.","Perlukan akses? Hubungi penyelia anda."],
+ hintA:["Demo account for this prototype:","Akaun demo untuk prototaip ini:"],hintB:["with password","dengan kata laluan"],hintC:["Any other password shows the error screen.","Kata laluan lain akan memaparkan skrin ralat."],
+ foot:["Demo system. All farmer, plot and season details are fictional.","Sistem demo. Semua butiran petani, plot dan musim adalah rekaan."],
+ as:["Signed in as","Log masuk sebagai"],out:["Sign out","Log keluar"],
+ cardTitle:["My Paddy Field","My Paddy Field"],total:["Total score","Jumlah skor"],
+ notice:["Demo score. Category weights follow the capstone slide; activity points are proposed demo defaults to be confirmed with the pilot team.","Skor demo. Wajaran kategori mengikut slaid capstone; mata aktiviti ialah nilai demo cadangan yang perlu disahkan oleh pasukan projek rintis."],
+ farmer:["Farmer","Petani"],fictional:["(fictional)","(rekaan)"],farmerId:["Farmer ID","ID petani"],plotId:["Plot ID","ID plot"],plot:["Plot","Plot"],block:["Block B (sample)","Blok B (contoh)"],season:["Season","Musim"],area:["Scheme area","Kawasan skim"],
+ reset:["Reset","Set semula"],footer:["Sample data only. Selections reset on reload. All farmer, plot and season details are fictional.","Data contoh sahaja. Pilihan dikosongkan apabila halaman dimuat semula. Semua butiran petani, plot dan musim adalah rekaan."],
+ nfTitle:["Page not found","Halaman tidak dijumpai"],nfText:["This demo has only one page: the My Paddy Field score card.","Demo ini hanya ada satu halaman: kad skor My Paddy Field."],nfLink:["Go to the score card","Pergi ke kad skor"],
+ points:[" points"," mata"]
+};
+let L=0;try{if(localStorage.getItem("mpf-lang")==="ms")L=1}catch(e){}
+const sel=new Set();
+const $=id=>document.getElementById(id);
+const grid=$("grid");
+function build(){grid.innerHTML=cats.map(c=>`<fieldset class="card" style="border:1px solid var(--line);margin:0"><legend class="sr">${c.name[L]}</legend><h2><span>${c.name[L]}</span><span class="sub-t" id="s-${c.id}">0 / ${c.w}</span></h2><ul>${c.a.map(([id,l,p])=>`<li><label><input type="checkbox" data-id="${id}"><span>${l[L]}</span><span class="pts" id="p-${id}">0 / ${p}<span class="sr">${T.points[L]}</span></span></label></li>`).join("")}</ul></fieldset>`).join("")}
+function setLang(n){L=n;document.documentElement.lang=n?"ms":"en";
+  for(const e of document.querySelectorAll("[data-t]"))e.textContent=T[e.dataset.t][L];
+  for(const b of document.querySelectorAll("[data-lang]"))b.setAttribute("aria-pressed",String((b.dataset.lang==="ms")===!!L));
+  try{localStorage.setItem("mpf-lang",L?"ms":"en")}catch(e){}
+  build();render()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-lang]");if(b)setLang(b.dataset.lang==="ms"?1:0)});
+function render(){
+  let t=0;
+  for(const c of cats){let s=0;for(const [id,,p] of c.a){const on=sel.has(id);if(on)s+=p;const e=$("p-"+id);e.firstChild.nodeValue=(on?p:0)+" / "+p;e.classList.toggle("on",on)}$("s-"+c.id).textContent=s+" / "+c.w;t+=s}
+  $("tot").firstChild.nodeValue=t;$("bar").style.width=t+"%";
+  for(const b of grid.querySelectorAll("input"))b.checked=sel.has(b.dataset.id);
+}
+grid.addEventListener("change",e=>{const id=e.target.dataset.id;if(!id)return;e.target.checked?sel.add(id):sel.delete(id);render()});
+$("reset").addEventListener("click",()=>{sel.clear();render()});
+$("out").addEventListener("click",()=>{sel.clear();render();$("pw").value="";location.hash="sign-in"});
+$("form").addEventListener("submit",e=>{
+  e.preventDefault();
+  const ok=$("email").value.trim().toLowerCase()==="officer.demo@example.com"&&$("pw").value==="demo1234";
+  if(ok){location.hash="score-card"}else{location.hash="sign-in-error"}
+});
+function show(){
+  let h=location.hash.slice(1)||"sign-in";
+  if(!["sign-in","sign-in-error","score-card","not-found"].includes(h))h="not-found";
+  const err=h==="sign-in-error";
+  for(const v of document.querySelectorAll(".view"))v.classList.remove("on");
+  $(h==="sign-in-error"?"v-sign-in":"v-"+h).classList.add("on");
+  $("err").hidden=!err;$("pw").setAttribute("aria-invalid",err?"true":"false");
+  if(err&&!$("pw").value)$("pw").value="wrongpass";
+  for(const a of document.querySelectorAll(".proto a"))a.toggleAttribute("aria-current",a.getAttribute("href")==="#"+h),a.getAttribute("href")==="#"+h&&a.setAttribute("aria-current","page");
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",show);
+setLang(L);show();
+}
+</script>
+</body>
+</html>

@@ -1,10 +1,9 @@
 /**
  * Score card configuration.
  *
- * ⚠️ PLACEHOLDER VALUES ⚠️
- * The five category weights and the activity points below are placeholders.
- * Replace them with the weights from the capstone slide and the draft
- * activity points from BRIEF.md. Rules:
+ * Category weights come from the capstone slide (My Paddy Field scorecard).
+ * Activity points are DRAFT demo values based on the Sustainable Paddy
+ * Project guide; swap in the BRIEF.md values when final. Rules:
  *   - Category weights must add up to 100.
  *   - The activity points inside each category must add up to that
  *     category's weight.
@@ -22,11 +21,11 @@ export type Activity = {
 export type Category = {
   id: string;
   name: string;
-  weight: number; // PLACEHOLDER: use the slide's weight
+  weight: number;
   activities: Activity[];
 };
 
-export const PLACEHOLDER_VALUES = true; // set to false once real values are in
+export const DRAFT_ACTIVITY_POINTS = true; // set to false once points are final
 
 export const farmer = {
   name: "Encik Ahmad bin Ismail (fictional)",
@@ -39,49 +38,51 @@ export const farmer = {
 
 export const categories: Category[] = [
   {
-    id: "nutrient",
-    name: "Precision nutrient management",
-    weight: 30, // PLACEHOLDER
-    activities: [
-      { id: "soil-test", label: "Soil test done before planting", points: 10 },
-      { id: "lcc-urea", label: "Urea applied by leaf colour chart (LCC) reading", points: 10 },
-      { id: "split-urea", label: "Urea split into at least 3 applications", points: 10 },
-    ],
-  },
-  {
-    id: "water",
-    name: "Water management",
-    weight: 20, // PLACEHOLDER
-    activities: [
-      { id: "land-levelling", label: "Plot levelled before planting", points: 10 },
-      { id: "awd", label: "Alternate wetting and drying (AWD) practised", points: 10 },
-    ],
-  },
-  {
     id: "soil-health",
-    name: "Soil health and organic inputs",
-    weight: 20, // PLACEHOLDER
+    name: "Soil health",
+    weight: 25, // from capstone slide
     activities: [
-      { id: "straw", label: "Rice straw incorporated, not burned", points: 10 },
-      { id: "organic", label: "Organic or bio-fertiliser applied", points: 10 },
+      { id: "baseline-soil-test", label: "Baseline soil test done (pH, organic carbon, N, P, K)", points: 10 },
+      { id: "organic-inputs", label: "Organic inputs applied with NPK", points: 8 },
+      { id: "soil-ph-monitored", label: "Soil pH monitored during the season", points: 7 },
     ],
   },
   {
-    id: "ipm",
-    name: "Integrated pest management",
-    weight: 15, // PLACEHOLDER
+    id: "fertiliser",
+    name: "Fertiliser efficiency",
+    weight: 25, // from capstone slide
     activities: [
-      { id: "scouting", label: "Weekly field scouting recorded", points: 8 },
-      { id: "threshold-spray", label: "Pesticide used only above action threshold", points: 7 },
+      { id: "soil-based-rate", label: "Fertiliser applied at soil-test-based rate", points: 10 },
+      { id: "no-urea-trial", label: "Trial without added urea carried out", points: 8 },
+      { id: "nitrogen-recorded", label: "Nitrogen applied recorded", points: 7 },
     ],
   },
   {
-    id: "records",
-    name: "Records and training",
-    weight: 15, // PLACEHOLDER
+    id: "straw",
+    name: "Straw recycling",
+    weight: 20, // from capstone slide
     activities: [
-      { id: "input-log", label: "Fertiliser and input log kept", points: 8 },
-      { id: "training", label: "Attended IADA sustainable paddy training", points: 7 },
+      { id: "straw-recycled", label: "Rice straw recycled after harvest, no open burning", points: 10 },
+      { id: "microbial", label: "Microbial decomposition applied to straw", points: 10 },
+    ],
+  },
+  {
+    id: "outcomes",
+    name: "Farmer outcomes",
+    weight: 20, // from capstone slide
+    activities: [
+      { id: "yield", label: "Paddy yield recorded at harvest", points: 7 },
+      { id: "income", label: "Net farm income recorded", points: 7 },
+      { id: "compare", label: "Baseline and harvest results compared", points: 6 },
+    ],
+  },
+  {
+    id: "environment",
+    name: "Environmental performance",
+    weight: 10, // from capstone slide
+    activities: [
+      { id: "awd", label: "Alternate wetting and drying (AWD) practised", points: 5 },
+      { id: "water-use", label: "Water use monitored", points: 5 },
     ],
   },
 ];

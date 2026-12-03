@@ -22,7 +22,7 @@ Everything lives in `src/data/scorecard.ts`:
 - `categories[].weight` is the category weight from the capstone slide. The five must add to 100.
 - `categories[].activities[].points` are the draft activity points from BRIEF.md. In each
   category they must add to that category's weight.
-- Set `PLACEHOLDER_VALUES = false` to hide the "demo values" banner once the real numbers are in.
+- Set `DRAFT_ACTIVITY_POINTS = false` to hide the "draft values" banner once the points are final.
 
 `npm test` fails if the weights don't add to 100 or a category's points don't match its weight.
 It also checks that an empty checklist scores 0, each activity adds exactly its points, and a

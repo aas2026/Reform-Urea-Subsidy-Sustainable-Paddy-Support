@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { categories, farmer, PLACEHOLDER_VALUES } from "@/data/scorecard";
+import { categories, farmer, DRAFT_ACTIVITY_POINTS } from "@/data/scorecard";
 import { categorySubtotal, maxScore, totalScore } from "@/lib/score";
 
 export default function ScoreCard() {
@@ -38,10 +38,10 @@ export default function ScoreCard() {
         </div>
       </header>
 
-      {PLACEHOLDER_VALUES && (
+      {DRAFT_ACTIVITY_POINTS && (
         <p className="notice" role="note">
-          Demo values: category weights and activity points are placeholders until the
-          capstone figures are added.
+          Category weights follow the capstone slide. Activity points are draft demo
+          values.
         </p>
       )}
 

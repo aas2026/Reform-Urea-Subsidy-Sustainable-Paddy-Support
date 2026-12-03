@@ -8,6 +8,15 @@ describe("score card configuration", () => {
   it("has exactly five categories", () => {
     expect(categories).toHaveLength(5);
   });
+  it("uses the capstone slide weights", () => {
+    expect(categories.map((c) => [c.name, c.weight])).toEqual([
+      ["Soil health", 25],
+      ["Fertiliser efficiency", 25],
+      ["Straw recycling", 20],
+      ["Farmer outcomes", 20],
+      ["Environmental performance", 10],
+    ]);
+  });
   it("weights add to 100 and activity points add to each weight", () => {
     expect(validateConfig(categories)).toEqual([]);
     expect(maxScore(categories)).toBe(100);

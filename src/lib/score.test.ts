@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { categories, type Category } from "@/data/scorecard";
-import { categorySubtotal, maxScore, totalScore, validateConfig } from "./score";
+import { categories, ratingBands, type BandId, type Category } from "@/data/scorecard";
+import { bandLabelKey, dictionary, LANGS } from "@/i18n/dictionary";
+import { categorySubtotal, maxScore, ratingBand, totalScore, validateConfig } from "./score";
 
 const allIds = categories.flatMap((c) => c.activities.map((a) => a.id));
 
@@ -118,5 +119,98 @@ describe("failure paths", () => {
 
   it("ignores unknown activity ids instead of adding points", () => {
     expect(totalScore(categories, new Set(["not-an-activity"]))).toBe(0);
+  });
+});
+
+describe("rating band (ARCHITECTURE.md 5.1)", () => {
+  it.each<[number, BandId]>([
+    [0, "starting"],
+    [39, "starting"],
+    [40, "developing"],
+    [59, "developing"],
+    [60, "good"],
+    [79, "good"],
+    [80, "strong"],
+    [100, "strong"],
+  ])("a total of %i is in the %s band", (total, band) => {
+    expect(ratingBand(total)).toBe(band);
+  });
+
+  it("covers 0 to 100 with no gaps or overlaps, each band one unbroken range", () => {
+    const seen: BandId[] = [];
+    for (let total = 0; total <= 100; total++) {
+      const band = ratingBand(total);
+      expect(ratingBands.map((b) => b.id)).toContain(band);
+      if (seen[seen.length - 1] !== band) {
+        expect(seen).not.toContain(band); // a band never reappears after another
+        seen.push(band);
+      }
+    }
+    expect(seen).toEqual(["starting", "developing", "good", "strong"]);
+  });
+
+  it("bands are ordered highest first and the lowest starts at 0", () => {
+    const mins = ratingBands.map((b) => b.min);
+    expect([...mins].sort((a, b) => b - a)).toEqual(mins);
+    expect(mins[mins.length - 1]).toBe(0);
+  });
+
+  it("fractional totals near a boundary stay in the lower band", () => {
+    expect(ratingBand(39.5)).toBe("starting");
+    expect(ratingBand(59.9)).toBe("developing");
+    expect(ratingBand(79.99)).toBe("good");
+  });
+
+  it("the band config passes validation", () => {
+    expect(validateConfig(categories, ratingBands)).toEqual([]);
+  });
+
+  it("rejects bands listed out of order", () => {
+    const bad = [...ratingBands].reverse();
+    expect(validateConfig(categories, bad)).toContain(
+      "Rating bands must be listed highest first with no repeated thresholds.",
+    );
+  });
+
+  it("rejects bands whose lowest band does not start at 0", () => {
+    const bad = ratingBands.map((b) => (b.id === "starting" ? { ...b, min: 10 } : b));
+    expect(validateConfig(categories, bad)).toContain("The lowest rating band must start at 0.");
+  });
+
+  it("the note beside the band says it is not an eligibility decision", () => {
+    expect(dictionary.en.bandNote).toMatch(/not an eligibility decision/i);
+    expect(dictionary.ms.bandNote).toMatch(/bukan keputusan kelayakan/i);
+  });
+
+  it("the slide's illustrative 78.8 reads as Good practice", () => {
+    expect(ratingBand(78.8)).toBe("good");
+  });
+
+  it("follows the live total: nothing ticked is Getting started, everything ticked is Strong", () => {
+    expect(ratingBand(totalScore(categories, new Set()))).toBe("starting");
+    expect(ratingBand(totalScore(categories, new Set(allIds)))).toBe("strong");
+  });
+
+  it("puts out-of-range totals in the nearest band instead of failing", () => {
+    expect(ratingBand(-5)).toBe("starting");
+    expect(ratingBand(150)).toBe("strong");
+  });
+
+  it("every band has an English and Bahasa Melayu label", () => {
+    for (const band of ratingBands) {
+      for (const lang of LANGS) {
+        expect(dictionary[lang][bandLabelKey[band.id]].trim()).not.toBe("");
+      }
+    }
+  });
+
+  it("no band label reads like an eligibility decision", () => {
+    const banned =
+      /eligib|approv|qualif|reject|pass|fail|layak|lulus|gagal|diluluskan|ditolak|kelayakan/i;
+    for (const band of ratingBands) {
+      for (const lang of LANGS) {
+        expect(dictionary[lang][bandLabelKey[band.id]]).not.toMatch(banned);
+      }
+    }
   });
 });

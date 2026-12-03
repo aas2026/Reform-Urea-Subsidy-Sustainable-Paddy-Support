@@ -1,4 +1,4 @@
-import type { Category } from "@/data/scorecard";
+import { ratingBands, type BandId, type Category, type RatingBand } from "@/data/scorecard";
 
 export type Checked = ReadonlySet<string>;
 
@@ -17,11 +17,29 @@ export function maxScore(categories: Category[]): number {
   return categories.reduce((sum, c) => sum + c.weight, 0);
 }
 
+/**
+ * The practice band for a total score. `bands` must be ordered highest
+ * `min` first and the last band must start at 0. Totals below 0 fall in
+ * the lowest band, and so does NaN (no band's `min` is reached).
+ */
+export function ratingBand(total: number, bands: RatingBand[] = ratingBands): BandId {
+  const band = bands.find((b) => total >= b.min) ?? bands[bands.length - 1];
+  return band.id;
+}
+
 /** Returns a list of problems with the configuration (empty when valid). */
-export function validateConfig(categories: Category[]): string[] {
+export function validateConfig(
+  categories: Category[],
+  bands: RatingBand[] = ratingBands,
+): string[] {
   const problems: string[] = [];
   const total = maxScore(categories);
   if (total !== 100) problems.push(`Category weights add up to ${total}, not 100.`);
+  const mins = bands.map((b) => b.min);
+  if (mins.some((m, i) => i > 0 && m >= mins[i - 1])) {
+    problems.push("Rating bands must be listed highest first with no repeated thresholds.");
+  }
+  if (mins[mins.length - 1] !== 0) problems.push("The lowest rating band must start at 0.");
   const ids = new Set<string>();
   for (const c of categories) {
     const sum = c.activities.reduce((s, a) => s + a.points, 0);

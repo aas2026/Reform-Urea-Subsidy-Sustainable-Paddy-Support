@@ -6,6 +6,8 @@
  * supervisor or an IADA officer before presenting.
  */
 
+import type { BandId } from "@/data/scorecard";
+
 export type Lang = "en" | "ms";
 export const LANGS: Lang[] = ["en", "ms"];
 
@@ -31,6 +33,12 @@ const en = {
   signOut: "Sign out",
   // score card
   totalScore: "Total score",
+  bandLabel: "Practice band",
+  bandStrong: "Strong practice",
+  bandGood: "Good practice",
+  bandDeveloping: "Developing practice",
+  bandStarting: "Getting started",
+  bandNote: "Describes farming practice only. Not an eligibility decision.",
   demoNotice:
     "Demo score. Category weights follow the capstone slide; activity points are proposed demo defaults to be confirmed with the pilot team.",
   profileLabel: "Farmer, plot and season",
@@ -73,6 +81,12 @@ const ms: Record<Key, string> = {
   signedInAs: "Log masuk sebagai",
   signOut: "Log keluar",
   totalScore: "Jumlah skor",
+  bandLabel: "Tahap amalan",
+  bandStrong: "Amalan kukuh",
+  bandGood: "Amalan baik",
+  bandDeveloping: "Amalan sedang berkembang",
+  bandStarting: "Peringkat awal",
+  bandNote: "Menggambarkan amalan pertanian sahaja. Bukan keputusan kelayakan.",
   demoNotice:
     "Skor demo. Wajaran kategori mengikut slaid capstone; mata aktiviti ialah nilai demo cadangan yang perlu disahkan oleh pasukan projek rintis.",
   profileLabel: "Petani, plot dan musim",
@@ -97,3 +111,11 @@ const ms: Record<Key, string> = {
 };
 
 export const dictionary: Record<Lang, Record<Key, string>> = { en, ms };
+
+/** Dictionary key for each rating band's label. */
+export const bandLabelKey: Record<BandId, Key> = {
+  strong: "bandStrong",
+  good: "bandGood",
+  developing: "bandDeveloping",
+  starting: "bandStarting",
+};

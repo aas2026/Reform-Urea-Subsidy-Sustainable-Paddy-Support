@@ -67,9 +67,9 @@ h1 { margin: 4px 0 0; font-size: 1.6rem; }
 .card li + li { border-top: 1px dashed var(--line); }
 .card label {
   display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start;
-  padding: 8px 0; cursor: pointer;
+  padding: 12px 0; cursor: pointer;
 }
-.card input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent); }
+.card input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--accent); }
 .points { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .points.earned { color: var(--accent); font-weight: 700; }
 @media (max-width: 480px) {
@@ -87,5 +87,10 @@ h1 { margin: 4px 0 0; font-size: 1.6rem; }
   border-radius: 8px; padding: 8px 20px; font-size: 1rem; cursor: pointer;
 }
 .reset:hover { background: var(--ink); color: #fff; }
+.reset:focus-visible, .card input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
 .message-page { text-align: center; padding-top: 80px; }
 .message-page .reset { display: inline-block; text-decoration: none; margin-top: 8px; }

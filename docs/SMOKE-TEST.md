@@ -4,7 +4,7 @@ Run this on every Vercel preview before merging to `main`, and a shorter pass (c
 
 | # | Check | Pass looks like |
 |---|---|---|
-| 1 | The URL loads | Opens over https:// on a phone and a laptop; farmer, plot and season visible; score 0 / 100 |
+| 1 | The URL loads | Opens over https:// on a phone (include one iPhone, since the automated tests use Chrome only) and a laptop; farmer, plot and season visible; score 0 / 100 |
 | 2 | One activity | Tick "Complete a soil test": it shows 10 / 10, Soil health 10 / 25, total 10 / 100 |
 | 3 | The main job | Tick every activity: each category at its maximum, total 100 / 100 |
 | 4 | Undo | Untick one activity: its points leave the subtotal and the total at once |

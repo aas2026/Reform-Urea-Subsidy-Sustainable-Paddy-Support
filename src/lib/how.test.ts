@@ -31,7 +31,7 @@ describe("band ranges for the panel", () => {
   it("covers 0 to the maximum with no gaps or overlaps", () => {
     const ascending = [...ranges].reverse();
     expect(ascending[0].min).toBe(0);
-    expect(ascending[ascending.length - 1].max).toBe(100);
+    expect(ascending[ascending.length - 1].max).toBe(maxScore(categories));
     for (let i = 1; i < ascending.length; i++) {
       expect(ascending[i].min).toBe(ascending[i - 1].max + 1);
     }

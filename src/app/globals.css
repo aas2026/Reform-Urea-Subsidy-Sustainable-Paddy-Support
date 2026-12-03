@@ -170,11 +170,12 @@ h1 { margin: 4px 0 0; font-size: 1.6rem; }
 .how ol { padding-left: 1.25rem; }
 .how li + li { margin-top: 4px; }
 .how h2 { font-size: 1rem; margin: 16px 0 8px; }
-.how-scroll { overflow-x: auto; }
 .how table { width: 100%; max-width: 640px; border-collapse: collapse; }
 .how th, .how td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.how tbody th { font-weight: 400; }
+.how tr.how-category th { font-weight: 700; padding-top: 12px; }
 .how thead th { color: var(--muted); font-weight: 600; font-size: 0.85rem; }
 .how .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.how-subtotal th, .how-subtotal td { font-weight: 700; background: var(--accent-soft); }
+.how tbody .how-subtotal th, .how-subtotal td { font-weight: 700; background: var(--accent-soft); }
 .how tfoot th, .how tfoot td { font-weight: 700; border-bottom: 0; border-top: 2px solid var(--ink); }
 .how-note { margin: 16px 0 0; padding: 8px 12px; background: var(--warn); border-radius: 8px; }

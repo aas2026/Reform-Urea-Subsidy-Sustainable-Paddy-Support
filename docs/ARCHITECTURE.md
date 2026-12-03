@@ -125,7 +125,7 @@ A collapsible panel (`<details>`) under the score, for reviewers. It explains, i
 
 The numbers in the panel are **generated from the config**, not typed into the text, so the panel cannot drift from the scoring. No scoring maths in the component: it reads `score.ts` and `scorecard.ts`.
 
-- Built in `src/components/HowScoreWorks.tsx`, closed by default, between the demo banner and the farmer profile. It shows the three rules, a table of points per activity with each category's maximum and the total, the band table, and the note.
+- Built in `src/components/HowScoreWorks.tsx`, closed by default, between the demo banner and the farmer profile. It covers all five items above: the earning rule, the subtotal and total rule (with a table of points per activity, grouped by category, with each category's maximum and the total), where the numbers come from, the band table, and the note. The new BM text is a draft for ticket 6.
 - Dictionary text for the panel (`how*` keys) holds no digits. Numbers go in through `{placeholders}` filled by `fill()` in `src/i18n/dictionary.ts`, which throws if a value is missing. Band ranges come from the pure `bandRanges(max)` in `score.ts`.
 - Tests (`src/lib/how.test.ts`, `e2e/how.spec.ts`): band ranges match `ratingBand()` at every edge and follow a changed threshold; no digits or eligibility words in the panel text; EN and BM use the same placeholders; the panel opens, closes, does not change the score, and switches to BM.
 

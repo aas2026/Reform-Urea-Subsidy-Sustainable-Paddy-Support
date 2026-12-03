@@ -14,7 +14,7 @@ test("panel is closed at first and opens to explain the score", async ({ page })
   await expect(panel).not.toHaveAttribute("open");
   await expect(points).toBeHidden();
 
-  await page.getByText("How the score works").click();
+  await page.locator("details.how summary").click();
   await expect(points).toBeVisible();
   await expect(panel).toContainText("out of 100");
   await expect(points.getByRole("row", { name: "Complete a soil test 10" })).toBeVisible();
@@ -29,19 +29,19 @@ test("panel is closed at first and opens to explain the score", async ({ page })
 });
 
 test("panel does not change the score and keeps working after ticks", async ({ page }) => {
-  await page.getByText("How the score works").click();
+  await page.locator("details.how summary").click();
   await page.getByLabel("Complete a soil test").check();
   await expect(page.getByTestId("total")).toHaveText("10 / 100");
   // The panel shows the points on offer, not what is ticked.
   await expect(page.getByTestId("how-weight-soil-health")).toHaveText("25");
-  await page.getByText("How the score works").click();
+  await page.locator("details.how summary").click();
   await expect(page.getByTestId("how-points")).toBeHidden();
   await expect(page.getByTestId("total")).toHaveText("10 / 100");
 });
 
 test("panel switches to Bahasa Melayu", async ({ page }) => {
   await page.getByRole("button", { name: "BM, Bahasa Melayu" }).click();
-  await page.getByText("Cara skor dikira").click();
+  await page.locator("details.how summary", { hasText: "Cara skor dikira" }).click();
   const bands = page.getByTestId("how-bands");
   await expect(bands.getByRole("row", { name: "80 hingga 100 Amalan kukuh" })).toBeVisible();
   await expect(page.getByTestId("how-score-works")).toContainText("daripada 100");

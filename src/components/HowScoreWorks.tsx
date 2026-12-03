@@ -23,40 +23,41 @@ export default function HowScoreWorks() {
           <li>{t("howSource")}</li>
         </ol>
 
-        <h2>{t("howPointsHeading")}</h2>
-        <div className="how-scroll">
-          <table data-testid="how-points">
-            <thead>
-              <tr>
-                <th scope="col">{t("howActivity")}</th>
-                <th scope="col" className="num">{t("howPoints")}</th>
+        <h2 id="how-points-heading">{t("howPointsHeading")}</h2>
+        <table data-testid="how-points" aria-labelledby="how-points-heading">
+          <thead>
+            <tr>
+              <th scope="col">{t("howActivity")}</th>
+              <th scope="col" className="num">{t("howPoints")}</th>
+            </tr>
+          </thead>
+          {categories.map((c) => (
+            <tbody key={c.id}>
+              <tr className="how-category">
+                <th colSpan={2} scope="colgroup">{pick(c.name)}</th>
               </tr>
-            </thead>
-            {categories.map((c) => (
-              <tbody key={c.id}>
-                {c.activities.map((a) => (
-                  <tr key={a.id}>
-                    <td>{pick(a.label)}</td>
-                    <td className="num">{a.points}</td>
-                  </tr>
-                ))}
-                <tr className="how-subtotal">
-                  <th scope="row">{fill(t("howCategoryMax"), { name: pick(c.name) })}</th>
-                  <td className="num" data-testid={`how-weight-${c.id}`}>{c.weight}</td>
+              {c.activities.map((a) => (
+                <tr key={a.id}>
+                  <th scope="row">{pick(a.label)}</th>
+                  <td className="num">{a.points}</td>
                 </tr>
-              </tbody>
-            ))}
-            <tfoot>
-              <tr>
-                <th scope="row">{t("howTotalMax")}</th>
-                <td className="num" data-testid="how-max">{max}</td>
+              ))}
+              <tr className="how-subtotal">
+                <th scope="row">{t("howCategoryMax")}</th>
+                <td className="num" data-testid={`how-weight-${c.id}`}>{c.weight}</td>
               </tr>
-            </tfoot>
-          </table>
-        </div>
+            </tbody>
+          ))}
+          <tfoot>
+            <tr>
+              <th scope="row">{t("howTotalMax")}</th>
+              <td className="num" data-testid="how-max">{max}</td>
+            </tr>
+          </tfoot>
+        </table>
 
-        <h2>{t("howBandsHeading")}</h2>
-        <table data-testid="how-bands">
+        <h2 id="how-bands-heading">{t("howBandsHeading")}</h2>
+        <table data-testid="how-bands" aria-labelledby="how-bands-heading">
           <thead>
             <tr>
               <th scope="col">{t("howRange")}</th>

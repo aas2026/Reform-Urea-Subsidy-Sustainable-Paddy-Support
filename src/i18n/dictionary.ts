@@ -61,8 +61,8 @@ const en = {
   howPointsHeading: "Points for each activity",
   howActivity: "Activity",
   howPoints: "Points",
-  howCategoryMax: "{name} subtotal (most it can reach)",
-  howTotalMax: "Total (most it can reach)",
+  howCategoryMax: "Category subtotal (maximum)",
+  howTotalMax: "Total (maximum)",
   howBandsHeading: "Practice bands",
   howBand: "Band",
   howRange: "Total score",
@@ -118,7 +118,7 @@ const ms: Record<Key, string> = {
   season: "Musim",
   area: "Kawasan skim",
   howTitle: "Cara skor dikira",
-  howEarn: "Setiap aktiviti yang ditanda mendapat mata penuh. Aktiviti yang tidak ditanda tidak mendapat mata.",
+  howEarn: "Setiap aktiviti yang ditandakan mendapat mata penuh. Aktiviti yang tidak ditandakan tidak mendapat mata.",
   howSum:
     "Subjumlah kategori ialah jumlah mata yang diperoleh dalam kategori itu. Jumlah skor ialah jumlah {count} subjumlah kategori, daripada {max}.",
   howSource:
@@ -126,8 +126,8 @@ const ms: Record<Key, string> = {
   howPointsHeading: "Mata bagi setiap aktiviti",
   howActivity: "Aktiviti",
   howPoints: "Mata",
-  howCategoryMax: "Subjumlah {name} (paling tinggi)",
-  howTotalMax: "Jumlah (paling tinggi)",
+  howCategoryMax: "Subjumlah kategori (maksimum)",
+  howTotalMax: "Jumlah (maksimum)",
   howBandsHeading: "Tahap amalan",
   howBand: "Tahap",
   howRange: "Jumlah skor",
@@ -159,11 +159,12 @@ export const bandLabelKey: Record<BandId, Key> = {
 /**
  * Fills {placeholders} in a dictionary string, e.g. fill("{min} to {max}",
  * { min: 0, max: 39 }). Throws if a placeholder has no value, so a missing
- * number shows up in tests rather than as "{max}" on screen.
+ * number shows up in tests rather than as "{max}" on screen. A typo in a
+ * placeholder would also stop the page rendering, which the tests catch first.
  */
 export function fill(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (_, name: string) => {
-    if (!(name in values)) throw new Error(`No value for {${name}} in "${template}"`);
+    if (!Object.hasOwn(values, name)) throw new Error(`No value for {${name}} in "${template}"`);
     return String(values[name]);
   });
 }

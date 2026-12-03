@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { categories } from "@/data/scorecard";
+import { categories, type Category } from "@/data/scorecard";
 import { categorySubtotal, maxScore, totalScore, validateConfig } from "./score";
 
 const allIds = categories.flatMap((c) => c.activities.map((a) => a.id));
@@ -76,5 +76,34 @@ describe("scoring", () => {
     const all = new Set(allIds);
     expect(totalScore(categories, all)).toBe(100);
     for (const c of categories) expect(categorySubtotal(c, all)).toBe(c.weight);
+  });
+});
+
+describe("failure paths", () => {
+  const clone = (): Category[] => structuredClone(categories);
+
+  it("rejects weights that do not add up to 100", () => {
+    const bad = clone();
+    bad[0].weight = 30;
+    bad[0].activities[1].points = 20;
+    expect(validateConfig(bad)).toContain("Category weights add up to 105, not 100.");
+  });
+
+  it("rejects a category whose activity points do not match its weight", () => {
+    const bad = clone();
+    bad[2].activities[0].points = 10;
+    expect(validateConfig(bad)).toContain(
+      '"Straw recycling" activities add up to 15, but its weight is 20.',
+    );
+  });
+
+  it("rejects duplicate activity ids", () => {
+    const bad = clone();
+    bad[1].activities[0].id = "soil-test";
+    expect(validateConfig(bad)).toContain('Duplicate activity id "soil-test".');
+  });
+
+  it("ignores unknown activity ids instead of adding points", () => {
+    expect(totalScore(categories, new Set(["not-an-activity"]))).toBe(0);
   });
 });

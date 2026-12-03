@@ -5,8 +5,8 @@ The plan lives in `docs/ARCHITECTURE.md`; each ticket implements one section of 
 | # | Ticket | ARCHITECTURE.md section | Status |
 |---|---|---|---|
 | 1 | [Rating band from total score](https://github.com/aas2026/Reform-Urea-Subsidy-Sustainable-Paddy-Support/issues/1) | 5.1 | Done |
-| 2 | [“How the score works” panel for reviewers](https://github.com/aas2026/Reform-Urea-Subsidy-Sustainable-Paddy-Support/issues/2) | 5.2 | Next |
-| 3 | [Soil and burning guidance from the slide (not scored)](https://github.com/aas2026/Reform-Urea-Subsidy-Sustainable-Paddy-Support/issues/3) | 4.1 | Planned |
+| 2 | [“How the score works” panel for reviewers](https://github.com/aas2026/Reform-Urea-Subsidy-Sustainable-Paddy-Support/issues/2) | 5.2 | Done |
+| 3 | [Soil and burning guidance from the slide (not scored)](https://github.com/aas2026/Reform-Urea-Subsidy-Sustainable-Paddy-Support/issues/3) | 4.1 | Next |
 | 4 | [Print/PDF summary via browser print](https://github.com/aas2026/Reform-Urea-Subsidy-Sustainable-Paddy-Support/issues/4) | 7 | Deferred until after the capstone presentation |
 | 5 | [Confirm activity points and bands with pilot team, then DEMO_DEFAULTS=false](https://github.com/aas2026/Reform-Urea-Subsidy-Sustainable-Paddy-Support/issues/5) | 4, 5.1, 11 | Needs the pilot team |
 | 6 | [Review Bahasa Melayu terms with supervisor or IADA officer](https://github.com/aas2026/Reform-Urea-Subsidy-Sustainable-Paddy-Support/issues/6) | 11 | Needs the reviewer |

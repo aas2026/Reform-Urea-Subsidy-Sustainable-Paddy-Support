@@ -46,7 +46,7 @@ There is **no database and no outside service**. The only server code is the dem
 | *Added after the brief:* officers sign in | Demo sign-in with one fictional account; no database (section 6) |
 | *Added after the brief:* Bahasa Melayu | Every label in EN and BM; switch on sign-in and in the app bar; ticks stay when switching |
 | Show a rating band with the score | `ratingBand(total)` in `score.ts`, bands in `scorecard.ts`, shown under the total (section 5.1) |
-| Explain where the score came from (planned) | "How the score works" panel generated from the config (section 5.2) |
+| Explain where the score came from | "How the score works" panel generated from the config (section 5.2) |
 | Show the slide's soil and burning guidance (planned) | Guidance text on two categories, not scored (section 4.1) |
 | Print a one-page summary (planned, after the capstone presentation) | Browser print only, no server code (section 7) |
 
@@ -113,7 +113,7 @@ The total is also shown as a rating band, so a reviewer can read the result at a
 - The score card shows the band under the total, updating as boxes are ticked, with the note "Describes farming practice only. Not an eligibility decision." beside it. The note stays even after `DEMO_DEFAULTS` is switched off.
 - Tests: the bands cover 0 to 100 with no gaps or overlaps, and the boundaries (0, 39, 40, 59, 60, 79, 80, 100) land in the right band.
 
-### 5.2 "How the score works" panel (planned)
+### 5.2 "How the score works" panel
 
 A collapsible panel (`<details>`) under the score, for reviewers. It explains, in EN and BM:
 
@@ -124,6 +124,10 @@ A collapsible panel (`<details>`) under the score, for reviewers. It explains, i
 5. This is a score of activity completion, not an eligibility decision or a measure of yield or income values.
 
 The numbers in the panel are **generated from the config**, not typed into the text, so the panel cannot drift from the scoring. No scoring maths in the component: it reads `score.ts` and `scorecard.ts`.
+
+- Built in `src/components/HowScoreWorks.tsx`, closed by default, between the demo banner and the farmer profile. It shows the three rules, a table of points per activity with each category's maximum and the total, the band table, and the note.
+- Dictionary text for the panel (`how*` keys) holds no digits. Numbers go in through `{placeholders}` filled by `fill()` in `src/i18n/dictionary.ts`, which throws if a value is missing. Band ranges come from the pure `bandRanges(max)` in `score.ts`.
+- Tests (`src/lib/how.test.ts`, `e2e/how.spec.ts`): band ranges match `ratingBand()` at every edge and follow a changed threshold; no digits or eligibility words in the panel text; EN and BM use the same placeholders; the panel opens, closes, does not change the score, and switches to BM.
 
 ## 6. Where things run, and why it is safe
 

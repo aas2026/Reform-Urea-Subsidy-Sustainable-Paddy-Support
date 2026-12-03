@@ -5,14 +5,17 @@ Run this on every Vercel preview before merging to `main`, and a shorter pass (c
 | # | Check | Pass looks like |
 |---|---|---|
 | 1 | The URL loads | Opens over https:// on a phone (include one iPhone, since the automated tests use Chrome only) and a laptop; farmer, plot and season visible; score 0 / 100 |
+| 1a | Sign in | Signed out, the URL opens "Sign in". A wrong password shows the plain error. `officer.demo@example.com` / `demo1234` opens the score card with "Officer Demo (FO-0001)" in the top bar |
+| 1b | Language | BM switches every label to Bahasa Melayu and keeps your ticks; reload keeps BM; EN switches back |
 | 2 | One activity | Tick "Complete a soil test": it shows 10 / 10, Soil health 10 / 25, total 10 / 100 |
 | 3 | The main job | Tick every activity: each category at its maximum, total 100 / 100 |
 | 4 | Undo | Untick one activity: its points leave the subtotal and the total at once |
 | 5 | Reset and reload | Reset returns 0 / 100; tick something, reload, and it is back to 0 / 100 |
 | 6 | Not-found page | `/no-such-page` shows "Page not found" with a link back, no code on screen |
+| 6a | Sign out | Sign out returns to "Sign in"; opening the URL again stays on "Sign in" |
 | 7 | No errors | Browser console (Cmd+Option+I or Ctrl+Shift+I) shows no red errors |
 
-There is no sign-in, private page, payment or database in this MVP, so the book's sign-in, privacy and money checks do not apply. Add them back if any of those arrive.
+There is no payment or database in this MVP, and the only account is the fictional demo officer, so the book's money and other-customer privacy checks do not apply.
 
 ## User acceptance test
 

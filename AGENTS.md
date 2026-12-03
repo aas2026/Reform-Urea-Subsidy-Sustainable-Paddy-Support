@@ -1,9 +1,10 @@
 # House rules for My Paddy Field
 
 - Discuss the approach and wait for my OK before writing code.
-- Read BRIEF.md first. Anything outside its Scope (accounts, uploads, multi-plot, payments, government systems) stays out.
+- Read BRIEF.md first. Anything outside its Scope (real accounts, uploads, multi-plot, payments, government systems) stays out. Sign-in is demo-only: one fictional officer in `src/lib/auth.ts`, no database.
 - Weights and points live only in `src/data/scorecard.ts`. Weights add to 100; each category's points add to its weight.
 - Scores come only from `src/lib/score.ts`, a pure function of the selected activity IDs. No scoring maths in components.
+- Every piece of on-screen text has English and Bahasa Melayu (`src/i18n/dictionary.ts`, `src/data/scorecard.ts`).
 - All data is fictional. Never add a real farmer's name, IC number, phone or location.
 - No secrets, API keys or `.env` files in the repo. This app needs none.
 - `npm run check` passes before every commit. One idea per commit; the message says why.

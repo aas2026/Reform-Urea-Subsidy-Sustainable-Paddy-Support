@@ -1,30 +1,37 @@
 # Architecture: My Paddy Field score card
 
 **Capstone:** Reform Urea Subsidy: Sustainable Paddy Support at IADA Seberang Perak
-**Status:** MVP draft, 3 December 2026
+**Status:** MVP draft, 3 December 2026 (updated: demo sign-in, English / Bahasa Melayu)
 **Read with:** `BRIEF.md` (what the app does and for whom) and `AGENTS.md` (house rules)
 
 ## 1. Purpose in one sentence
 
-A field officer ticks the sustainable-practice activities a farmer completed in one season and sees, live, how each activity adds up to a transparent score out of 100. This puts the slide's **Test → Recycle → Reward** pathway on one screen.
+A field officer signs in, ticks the sustainable-practice activities a farmer completed in one season, and sees, live, how each activity adds up to a transparent score out of 100, in English or Bahasa Melayu. This puts the slide's **Test → Recycle → Reward** pathway on one screen.
 
 ## 2. The system on one page
 
 ```
 Browser (field officer, laptop or phone)
-  /                home page
+  /sign-in         SignInForm: demo officer email or staff ID + password
+  /                AppBar (who is signed in, EN/BM switch, sign out) + ScoreCard
     ScoreCard      client component; keeps the ticked activity IDs in memory
-      reads        src/data/scorecard.ts   typed config: sample case, 5 categories, 10 activities
+      reads        src/data/scorecard.ts   typed config: sample case, 5 categories, 10 activities (EN + BM)
       calls        src/lib/score.ts        pure functions: subtotal, total, validate
   /anything-else   friendly "Page not found"
+  Language         src/i18n: dictionary (EN + BM); choice saved in the browser (localStorage)
+
+Vercel server (Singapore, sin1)
+  src/proxy.ts     no session cookie: / redirects to /sign-in; signed in: /sign-in redirects to /
+  src/app/actions.ts  signIn checks the demo account and sets an HttpOnly cookie; signOut deletes it
+  src/lib/auth.ts  the one fictional officer account
 
 GitHub   code and history; every pull request runs CI (lint, types, tests, build, browser tests)
    |
    v  builds each branch (preview) and main (production)
-Vercel   serves the pre-built page from its CDN
+Vercel   serves the pages from its CDN; proxy and sign-in actions run in sin1
 ```
 
-There is **no server code, no database, no sign-in and no outside service**. Next.js pre-renders the page at build time, and Vercel serves it as a static file.
+There is **no database and no outside service**. The only server code is the demo sign-in: a redirect check and two small actions. The pages themselves are pre-rendered at build time.
 
 ## 3. From brief to architecture
 
@@ -36,6 +43,8 @@ There is **no server code, no database, no sign-in and no outside service**. Nex
 | Unchecking removes its points | The score is always recalculated from the current selection. Nothing is added or subtracted step by step |
 | Reset clears everything; reload starts at 0 | Reset empties the set. Nothing is saved, so a reload also returns 0/100 |
 | Readable on a phone | One-column layout below 480px; rows at least 44px tall; tested at phone size |
+| *Added after the brief:* officers sign in | Demo sign-in with one fictional account; no database (section 6) |
+| *Added after the brief:* Bahasa Melayu | Every label in EN and BM; switch on sign-in and in the app bar; ticks stay when switching |
 
 ## 4. Data model
 
@@ -76,11 +85,14 @@ The result is a **demo score of activity completion**. It is not an eligibility 
 
 | Part | Runs in | Holds |
 |---|---|---|
-| Page, checklist, scoring | Visitor's browser | Ticked IDs, in memory only |
+| Page, checklist, scoring | Visitor's browser | Ticked IDs, in memory only; language choice in localStorage |
+| Sign-in check and redirects | Vercel server, Singapore (`sin1`) | Nothing stored; reads and sets one cookie |
 | Hosting | Vercel CDN (static files) | Built HTML, CSS, JS |
 | Code and checks | GitHub and GitHub Actions | Source, tests, history |
 
 Nothing in the browser is a security control. That is acceptable here because the app stores nothing, sends nothing and decides nothing official. There are no secrets or environment variables, and all data is fictional.
+
+**About the demo sign-in.** The password is checked on the server, the error message never says which part was wrong, and the session cookie is `HttpOnly`, `Secure` in production and `SameSite=Lax`, so page scripts cannot read it. But the demo account is printed on the sign-in page and the cookie holds a fixed value, so this is a **demo gate, not a security control**. Real accounts would need a database, hashed and salted passwords, rate limits on sign-in, and signed sessions (Build With Me 3.6, 3.7, 4.4).
 
 ## 7. Key decisions
 
@@ -90,11 +102,13 @@ Nothing in the browser is a security control. That is acceptable here because th
 | Config file, not a database | Weights and points change rarely and must be reviewable in Git | Changing points needs a code change and redeploy |
 | Recalculate from the selection every time | Unticking can never leave stale points | None at this size |
 | No persistence | Brief: selections reset on reload; avoids storing farmer data | An officer can't save a session |
-| Static hosting, no server region | No server code exists | If server code is added, pin it to Singapore (`sin1`) |
+| Demo sign-in, no database | Reviewers see the sign-in flow without storing anyone's details | Anyone who reads the page can sign in; not for real use |
+| Language choice in the browser | No account settings to store it in | Each browser remembers its own choice |
+| Server code pinned to Singapore (`sin1`, `vercel.json`) | Closest region to Perak | None |
 
 ## 8. Out of scope (from BRIEF.md)
 
-Accounts and sign-in, shared records, evidence uploads, multi-plot reporting, integration with government systems, eligibility decisions and subsidy payments.
+Real accounts (registration, password reset, roles), shared records, evidence uploads, multi-plot reporting, integration with government systems, eligibility decisions and subsidy payments.
 
 Each of these would add a server, a database and personal data. Adding any of them is a new ticket, and this page gets updated first.
 
@@ -122,4 +136,4 @@ Each of these would add a server, a database and personal data. Adding any of th
 ## 11. Open questions
 
 - Confirm the activity points with the pilot team, then set `DEMO_DEFAULTS = false`.
-- Repository: a new private `my-paddy-field` repo, or the existing `Reform-Urea-Subsidy-Sustainable-Paddy-Support` repo.
+- Check the Bahasa Melayu agricultural terms with the supervisor or an IADA officer.

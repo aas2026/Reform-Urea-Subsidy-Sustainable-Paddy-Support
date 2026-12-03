@@ -2,9 +2,12 @@
 
 Capstone: **Reform Urea Subsidy: Sustainable Paddy Support at IADA Seberang Perak**
 
-One-screen demo where a field officer records the activities a (fictional) farmer
+One-screen demo where a field officer signs in, records the activities a (fictional) farmer
 completed on one sample plot in one season, and sees live category subtotals and a
-total score out of 100.
+total score out of 100, in English or Bahasa Melayu.
+
+**Demo sign-in:** `officer.demo@example.com` (or staff ID `FO-0001`) with password `demo1234`.
+The account is fictional and printed on the sign-in page on purpose: it is a demo gate, not real security.
 
 See `BRIEF.md` for the full brief and acceptance criteria.
 
@@ -37,6 +40,9 @@ Everything lives in `src/data/scorecard.ts`:
   category they must add to that category's weight.
 - Set `DEMO_DEFAULTS = false` to hide the "demo score" banner once the pilot team confirms the points.
 
+Text in Bahasa Melayu lives in `src/i18n/dictionary.ts` (screens) and `src/data/scorecard.ts`
+(categories and activities). The Malay wording is a draft; check it before presenting.
+
 `npm test` fails if the weights don't add to 100 or a category's points don't match its weight.
 It also checks that an empty checklist scores 0, each activity adds exactly its points, and a
 complete checklist scores 100.
@@ -45,8 +51,7 @@ complete checklist scores 100.
 
 Import the GitHub repository at https://vercel.com/new. Vercel detects Next.js; keep the
 default root directory and use `main` as the production branch. No environment variables are
-needed. Each pull request gets its own preview URL; check it with `docs/SMOKE-TEST.md`. The page
-is static and served from Vercel's CDN, so there is no server region to choose. If server code is
-added later, pin it to Singapore (`sin1`).
+needed. Each pull request gets its own preview URL; check it with `docs/SMOKE-TEST.md`. Pages are
+served from Vercel's CDN; the sign-in check runs in Singapore (`sin1`, set in `vercel.json`).
 
 All farmer, plot and season data is fictional.

@@ -1,7 +1,7 @@
 # Architecture: My Paddy Field score card
 
 **Capstone:** Reform Urea Subsidy: Sustainable Paddy Support at IADA Seberang Perak
-**Status:** MVP draft, 3 December 2026 (updated: demo sign-in, English / Bahasa Melayu)
+**Status:** MVP draft, 3 December 2026 (updated: demo sign-in, English / Bahasa Melayu; agreed tickets and build order in section 12)
 **Read with:** `BRIEF.md` (what the app does and for whom) and `AGENTS.md` (house rules)
 
 ## 1. Purpose in one sentence
@@ -45,6 +45,10 @@ There is **no database and no outside service**. The only server code is the dem
 | Readable on a phone | One-column layout below 480px; rows at least 44px tall; tested at phone size |
 | *Added after the brief:* officers sign in | Demo sign-in with one fictional account; no database (section 6) |
 | *Added after the brief:* Bahasa Melayu | Every label in EN and BM; switch on sign-in and in the app bar; ticks stay when switching |
+| Show a rating band with the score (planned) | `ratingBand(total)` in `score.ts`, bands in `scorecard.ts` (section 5.1) |
+| Explain where the score came from (planned) | "How the score works" panel generated from the config (section 5.2) |
+| Show the slide's soil and burning guidance (planned) | Guidance text on two categories, not scored (section 4.1) |
+| Print a one-page summary (planned, after the capstone presentation) | Browser print only, no server code (section 7) |
 
 ## 4. Data model
 
@@ -69,6 +73,17 @@ type Category = { id: string; name: string; weight: number; activities: Activity
 - Each category's points add to its weight.
 - Activity IDs are unique.
 
+### 4.1 Guidance from the slide (shown, not scored)
+
+The capstone slide also gives field guidance. It is shown as **guidance text only**, under the category heading, with no checkbox and no points. The 100-point weights and activity points above do not change.
+
+| Category | Guidance text (EN draft) |
+|---|---|
+| Soil health | Target soil pH 5.3 to 6.1 (slide baseline for IADA Seberang Perak). |
+| Straw recycling | No open burning. Break down straw without burning. |
+
+In the config this is an optional `guidance?: Bilingual` on `Category`. Tests check that adding it leaves the weights at 100 and each category's points equal to its weight.
+
 ## 5. Scoring
 
 ```
@@ -80,6 +95,34 @@ overall score     = sum of the five subtotals (0 to 100)
 `src/lib/score.ts` holds this logic as small pure functions. They take the config and the ticked IDs, and return numbers. They never touch the page. That keeps the maths in one place, easy to test and easy to explain to a reviewer.
 
 The result is a **demo score of activity completion**. It is not an eligibility decision. The page says so in a banner until the pilot team confirms the points (`DEMO_DEFAULTS` flag).
+
+### 5.1 Rating band (planned)
+
+The total is also shown as a rating band, so a reviewer can read the result at a glance.
+
+| Total | Band (EN) | Band (BM, draft) |
+|---|---|---|
+| 80 to 100 | Strong practice | Amalan kukuh |
+| 60 to 79 | Good practice | Amalan baik |
+| 40 to 59 | Developing practice | Amalan sedang berkembang |
+| 0 to 39 | Getting started | Peringkat awal |
+
+- The thresholds are **proposed demo defaults**, confirmed with the pilot team together with the activity points (section 11). The slide's illustrative 78.8 falls in "Good practice", which matches the slide's own "Good".
+- Band labels describe **practice**, never eligibility. The slide's "(Eligible for incentive)" wording is deliberately **not** used. No label may say eligible, approved, qualified, rejected or similar, and the "not an eligibility decision" note stays beside the band.
+- Thresholds live in `src/data/scorecard.ts` (config). `src/lib/score.ts` gets a pure `ratingBand(total)` that returns a band ID; labels come from the dictionary.
+- Tests: the bands cover 0 to 100 with no gaps or overlaps, and the boundaries (0, 39, 40, 59, 60, 79, 80, 100) land in the right band.
+
+### 5.2 "How the score works" panel (planned)
+
+A collapsible panel (`<details>`) under the score, for reviewers. It explains, in EN and BM:
+
+1. Each ticked activity earns its full points; unticked earns 0.
+2. Category subtotal = sum of its earned points; total = sum of the five subtotals, out of 100.
+3. The category weights come from the slide; the activity points and bands are demo defaults.
+4. The rating band table from section 5.1.
+5. This is a score of activity completion, not an eligibility decision or a measure of yield or income values.
+
+The numbers in the panel are **generated from the config**, not typed into the text, so the panel cannot drift from the scoring. No scoring maths in the component: it reads `score.ts` and `scorecard.ts`.
 
 ## 6. Where things run, and why it is safe
 
@@ -105,12 +148,17 @@ Nothing in the browser is a security control. That is acceptable here because th
 | Demo sign-in, no database | Reviewers see the sign-in flow without storing anyone's details | Anyone who reads the page can sign in; not for real use |
 | Language choice in the browser | No account settings to store it in | Each browser remembers its own choice |
 | Server code pinned to Singapore (`sin1`, `vercel.json`) | Closest region to Perak | None |
+| Rating band labels describe practice, not eligibility | The MVP decides nothing official (section 8) | Reads less "final" than the slide's "Eligible for incentive" |
+| Slide guidance (pH, no burning) as text, not scored activities | Keeps the agreed 100-point weights unchanged | Burning is not rewarded or penalised in the demo score |
+| Print/PDF summary through the browser's print (`@media print` stylesheet, `window.print()`) | No server code, no PDF library, nothing stored | Layout depends on the browser; deferred until after the capstone presentation |
 
 ## 8. Out of scope (from BRIEF.md)
 
 Real accounts (registration, password reset, roles), shared records, evidence uploads, multi-plot reporting, integration with government systems, eligibility decisions and subsidy payments.
 
 Each of these would add a server, a database and personal data. Adding any of them is a new ticket, and this page gets updated first.
+
+**Rule for new ideas:** a new idea is written into this file (the section it changes, or section 11 as an open question) **before** it becomes a ticket. A ticket names the section it implements. If an idea can't be placed in a section, it is not ready to be a ticket.
 
 ## 9. Quality gates
 
@@ -132,8 +180,25 @@ Each of these would add a server, a database and personal data. Adding any of th
 5. A different model reviewed the diff, and every finding is fixed or answered.
 6. It is committed in small commits whose messages say why, on a branch, through a pull request.
 7. The smoke test passes on the Vercel preview before merging.
+8. `ARCHITECTURE.md` still matches the code (update it in the same pull request if the change moved anything).
 
 ## 11. Open questions
 
-- Confirm the activity points with the pilot team, then set `DEMO_DEFAULTS = false`.
-- Check the Bahasa Melayu agricultural terms with the supervisor or an IADA officer.
+- Confirm the activity points **and the rating band thresholds** with the pilot team, then set `DEMO_DEFAULTS = false`.
+- Check the Bahasa Melayu agricultural terms (including the band labels and guidance text) with the supervisor or an IADA officer.
+- Run the phone and accessibility pass with a field officer (keyboard, screen reader labels, contrast, 44px targets, outdoor readability).
+
+## 12. Agreed tickets (build order)
+
+Each ticket is a GitHub Issue, names the section it implements, and uses the definition of done in section 10 (including item 8). One ticket, one pull request.
+
+| # | Ticket | Implements | Notes |
+|---|---|---|---|
+| 1 | Rating band from total score | 5.1 | `ratingBand()` in `score.ts` with tests; labels never read like an eligibility decision |
+| 2 | "How the score works" panel | 5.2 | Generated from config; EN + BM |
+| 3 | Soil and burning guidance from the slide | 4.1 | Guidance text only; weights unchanged |
+| 4 | Print/PDF summary via browser print | 7 | **Deferred until after the capstone presentation**; no server code |
+| 5 | Confirm activity points and bands with the pilot team, then `DEMO_DEFAULTS = false` | 4, 5.1, 11 | Needs the pilot team's answer |
+| 6 | Bahasa Melayu terms reviewed by supervisor or IADA officer | 11 | Includes new band and guidance text |
+| 7 | Phone and accessibility pass with a field officer | 3, 9, 11 | Findings become fixes or new tickets (rule in section 8) |
+| 8 | README and demo script polish | 9, README, `docs/SMOKE-TEST.md` | Last, once the screens are final |

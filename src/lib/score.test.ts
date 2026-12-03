@@ -1,0 +1,51 @@
+import { describe, expect, it } from "vitest";
+import { categories } from "@/data/scorecard";
+import { categorySubtotal, maxScore, totalScore, validateConfig } from "./score";
+
+const allIds = categories.flatMap((c) => c.activities.map((a) => a.id));
+
+describe("score card configuration", () => {
+  it("has exactly five categories", () => {
+    expect(categories).toHaveLength(5);
+  });
+  it("weights add to 100 and activity points add to each weight", () => {
+    expect(validateConfig(categories)).toEqual([]);
+    expect(maxScore(categories)).toBe(100);
+  });
+});
+
+describe("scoring", () => {
+  it("scores 0 when nothing is checked", () => {
+    const none = new Set<string>();
+    expect(totalScore(categories, none)).toBe(0);
+    for (const c of categories) expect(categorySubtotal(c, none)).toBe(0);
+  });
+
+  it("checking each activity adds exactly its assigned points", () => {
+    for (const c of categories) {
+      for (const a of c.activities) {
+        const one = new Set([a.id]);
+        expect(totalScore(categories, one)).toBe(a.points);
+        expect(categorySubtotal(c, one)).toBe(a.points);
+      }
+    }
+  });
+
+  it("adds points cumulatively as activities are checked", () => {
+    const checked = new Set<string>();
+    let expected = 0;
+    for (const c of categories) {
+      for (const a of c.activities) {
+        checked.add(a.id);
+        expected += a.points;
+        expect(totalScore(categories, checked)).toBe(expected);
+      }
+    }
+  });
+
+  it("scores 100 when every activity is checked", () => {
+    const all = new Set(allIds);
+    expect(totalScore(categories, all)).toBe(100);
+    for (const c of categories) expect(categorySubtotal(c, all)).toBe(c.weight);
+  });
+});

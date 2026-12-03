@@ -45,7 +45,7 @@ There is **no database and no outside service**. The only server code is the dem
 | Readable on a phone | One-column layout below 480px; rows at least 44px tall; tested at phone size |
 | *Added after the brief:* officers sign in | Demo sign-in with one fictional account; no database (section 6) |
 | *Added after the brief:* Bahasa Melayu | Every label in EN and BM; switch on sign-in and in the app bar; ticks stay when switching |
-| Show a rating band with the score (planned) | `ratingBand(total)` in `score.ts`, bands in `scorecard.ts` (section 5.1) |
+| Show a rating band with the score | `ratingBand(total)` in `score.ts`, bands in `scorecard.ts`, shown under the total (section 5.1) |
 | Explain where the score came from (planned) | "How the score works" panel generated from the config (section 5.2) |
 | Show the slide's soil and burning guidance (planned) | Guidance text on two categories, not scored (section 4.1) |
 | Print a one-page summary (planned, after the capstone presentation) | Browser print only, no server code (section 7) |
@@ -96,7 +96,7 @@ overall score     = sum of the five subtotals (0 to 100)
 
 The result is a **demo score of activity completion**. It is not an eligibility decision. The page says so in a banner until the pilot team confirms the points (`DEMO_DEFAULTS` flag).
 
-### 5.1 Rating band (planned)
+### 5.1 Rating band
 
 The total is also shown as a rating band, so a reviewer can read the result at a glance.
 
@@ -109,7 +109,8 @@ The total is also shown as a rating band, so a reviewer can read the result at a
 
 - The thresholds are **proposed demo defaults**, confirmed with the pilot team together with the activity points (section 11). The slide's illustrative 78.8 falls in "Good practice", which matches the slide's own "Good".
 - Band labels describe **practice**, never eligibility. The slide's "(Eligible for incentive)" wording is deliberately **not** used. No label may say eligible, approved, qualified, rejected or similar, and the "not an eligibility decision" note stays beside the band.
-- Thresholds live in `src/data/scorecard.ts` (config). `src/lib/score.ts` gets a pure `ratingBand(total)` that returns a band ID; labels come from the dictionary.
+- Thresholds live in `src/data/scorecard.ts` (`ratingBands`, highest first, each with its lowest total). `src/lib/score.ts` has a pure `ratingBand(total)` that returns a band ID; totals outside 0 to 100 fall in the nearest band. Labels come from the dictionary (`bandLabelKey` in `src/i18n/dictionary.ts`).
+- The score card shows the band under the total, updating as boxes are ticked, with the note "Describes farming practice only. Not an eligibility decision." beside it. The note stays even after `DEMO_DEFAULTS` is switched off.
 - Tests: the bands cover 0 to 100 with no gaps or overlaps, and the boundaries (0, 39, 40, 59, 60, 79, 80, 100) land in the right band.
 
 ### 5.2 "How the score works" panel (planned)

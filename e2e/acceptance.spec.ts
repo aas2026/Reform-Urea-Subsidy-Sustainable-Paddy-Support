@@ -1,0 +1,89 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// One test per row of the Acceptance Criteria table in BRIEF.md.
+
+const total = (page: Page) => page.getByTestId("total");
+const soilHealth = (page: Page) => page.getByTestId("subtotal-soil-health");
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/");
+});
+
+test("opens with the sample case, five categories and 0/100", async ({ page }) => {
+  await expect(page.getByText("Encik Ahmad bin Ismail (fictional)")).toBeVisible();
+  await expect(page.getByText("SP-DEMO-0001")).toBeVisible();
+  await expect(page.getByText("Musim Utama 2026/2027")).toBeVisible();
+  await expect(page.locator("fieldset")).toHaveCount(5);
+  await expect(total(page)).toHaveText("0 / 100");
+});
+
+test("checking only the soil test earns 10", async ({ page }) => {
+  await page.getByLabel("Complete a soil test").check();
+  await expect(page.getByTestId("points-soil-test")).toHaveText("10 / 10");
+  await expect(soilHealth(page)).toHaveText("10 / 25");
+  await expect(total(page)).toHaveText("10 / 100");
+});
+
+test("checking both soil health activities gives 25/25 and 25/100", async ({ page }) => {
+  await page.getByLabel("Complete a soil test").check();
+  await page.getByLabel("Record soil pH and nutrient results").check();
+  await expect(soilHealth(page)).toHaveText("25 / 25");
+  await expect(total(page)).toHaveText("25 / 100");
+});
+
+test("unchecking an activity removes its points immediately", async ({ page }) => {
+  await page.getByLabel("Complete a soil test").check();
+  await page.getByLabel("Record soil pH and nutrient results").check();
+  await page.getByLabel("Record soil pH and nutrient results").uncheck();
+  await expect(soilHealth(page)).toHaveText("10 / 25");
+  await expect(total(page)).toHaveText("10 / 100");
+});
+
+test("checking every activity reaches each maximum and 100/100", async ({ page }) => {
+  const boxes = page.getByRole("checkbox");
+  for (const box of await boxes.all()) await box.check();
+  for (const [id, max] of [
+    ["soil-health", 25],
+    ["fertiliser", 25],
+    ["straw", 20],
+    ["outcomes", 20],
+    ["environment", 10],
+  ] as const) {
+    await expect(page.getByTestId(`subtotal-${id}`)).toHaveText(`${max} / ${max}`);
+  }
+  await expect(total(page)).toHaveText("100 / 100");
+});
+
+test("reset and reload clear every selection", async ({ page }) => {
+  await page.getByLabel("Complete a soil test").check();
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect(total(page)).toHaveText("0 / 100");
+  await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(0);
+
+  await page.getByLabel("Complete a soil test").check();
+  await page.reload();
+  await expect(total(page)).toHaveText("0 / 100");
+  await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(0);
+});
+
+test("fits the screen without sideways scrolling", async ({ page }) => {
+  const overflows = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth,
+  );
+  expect(overflows).toBe(false);
+});
+
+test("an unknown address shows a friendly not-found page", async ({ page }) => {
+  const response = await page.goto("/no-such-page");
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Go to the score card" })).toBeVisible();
+});
+
+test("the page loads without browser console errors", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("console", (msg) => msg.type() === "error" && errors.push(msg.text()));
+  await page.reload();
+  await page.getByLabel("Complete a soil test").check();
+  expect(errors).toEqual([]);
+});

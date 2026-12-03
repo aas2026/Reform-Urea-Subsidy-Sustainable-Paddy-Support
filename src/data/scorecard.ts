@@ -30,7 +30,8 @@ export const DEMO_DEFAULTS = true; // set to false once the pilot team confirms 
 export const farmer = {
   name: "Encik Ahmad bin Ismail (fictional)",
   farmerId: "SP-DEMO-0001",
-  plotId: "Plot B-12, Blok Gunung Semanggol (sample)",
+  plotId: "SP-PLOT-B12",
+  plotBlock: "Block B (sample)",
   plotSize: "1.2 ha",
   season: "Musim Utama 2026/2027",
   area: "IADA Seberang Perak",

@@ -12,6 +12,7 @@ test.beforeEach(async ({ page }) => {
 test("opens with the sample case, five categories and 0/100", async ({ page }) => {
   await expect(page.getByText("Encik Ahmad bin Ismail (fictional)")).toBeVisible();
   await expect(page.getByText("SP-DEMO-0001")).toBeVisible();
+  await expect(page.getByText("SP-PLOT-B12")).toBeVisible();
   await expect(page.getByText("Musim Utama 2026/2027")).toBeVisible();
   await expect(page.locator("fieldset")).toHaveCount(5);
   await expect(total(page)).toHaveText("0 / 100");
@@ -19,7 +20,7 @@ test("opens with the sample case, five categories and 0/100", async ({ page }) =
 
 test("checking only the soil test earns 10", async ({ page }) => {
   await page.getByLabel("Complete a soil test").check();
-  await expect(page.getByTestId("points-soil-test")).toHaveText("10 / 10");
+  await expect(page.getByTestId("points-soil-test")).toHaveText("10 / 10 points");
   await expect(soilHealth(page)).toHaveText("10 / 25");
   await expect(total(page)).toHaveText("10 / 100");
 });
@@ -66,11 +67,15 @@ test("reset and reload clear every selection", async ({ page }) => {
   await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(0);
 });
 
-test("fits the screen without sideways scrolling", async ({ page }) => {
+test("fits the screen and every activity row is big enough to tap", async ({ page }) => {
   const overflows = await page.evaluate(
     () => document.documentElement.scrollWidth > window.innerWidth,
   );
   expect(overflows).toBe(false);
+  for (const row of await page.locator(".card label").all()) {
+    const box = await row.boundingBox();
+    expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+  }
 });
 
 test("an unknown address shows a friendly not-found page", async ({ page }) => {

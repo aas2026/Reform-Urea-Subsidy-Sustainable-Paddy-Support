@@ -49,7 +49,8 @@ export default function ScoreCard() {
         <dl>
           <div><dt>Farmer</dt><dd>{farmer.name}</dd></div>
           <div><dt>Farmer ID</dt><dd>{farmer.farmerId}</dd></div>
-          <div><dt>Plot</dt><dd>{farmer.plotId} · {farmer.plotSize}</dd></div>
+          <div><dt>Plot ID</dt><dd>{farmer.plotId}</dd></div>
+          <div><dt>Plot</dt><dd>{farmer.plotBlock} · {farmer.plotSize}</dd></div>
           <div><dt>Season</dt><dd>{farmer.season}</dd></div>
           <div><dt>Scheme area</dt><dd>{farmer.area}</dd></div>
         </dl>
@@ -81,6 +82,7 @@ export default function ScoreCard() {
                         data-testid={`points-${a.id}`}
                       >
                         {checked.has(a.id) ? a.points : 0} / {a.points}
+                        <span className="sr-only"> points</span>
                       </span>
                     </label>
                   </li>

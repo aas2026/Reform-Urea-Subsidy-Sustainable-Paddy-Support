@@ -1,12 +1,16 @@
+"use client";
+
 import Link from "next/link";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 export default function NotFound() {
+  const { t } = useLanguage();
   return (
     <main className="page message-page">
-      <h1>Page not found</h1>
-      <p>This demo has only one page: the My Paddy Field score card.</p>
+      <h1>{t("notFoundTitle")}</h1>
+      <p>{t("notFoundText")}</p>
       <Link href="/" className="reset">
-        Go to the score card
+        {t("notFoundLink")}
       </Link>
     </main>
   );

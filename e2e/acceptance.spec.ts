@@ -1,15 +1,19 @@
 import { expect, test, type Page } from "@playwright/test";
+import { DEMO_SESSION_VALUE, SESSION_COOKIE } from "../src/lib/auth";
 
-// One test per row of the Acceptance Criteria table in BRIEF.md.
+// One test per row of the Acceptance Criteria table in BRIEF.md, run as the signed-in demo officer.
+// Sign-in, sign-out and language tests are in auth.spec.ts and language.spec.ts.
 
 const total = (page: Page) => page.getByTestId("total");
 const soilHealth = (page: Page) => page.getByTestId("subtotal-soil-health");
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, baseURL }) => {
+  await page.context().addCookies([{ name: SESSION_COOKIE, value: DEMO_SESSION_VALUE, url: baseURL! }]);
   await page.goto("/");
 });
 
 test("opens with the sample case, five categories and 0/100", async ({ page }) => {
+  await expect(page.getByRole("heading", { name: "My Paddy Field" })).toBeVisible();
   await expect(page.getByText("Encik Ahmad bin Ismail (fictional)")).toBeVisible();
   await expect(page.getByText("SP-DEMO-0001")).toBeVisible();
   await expect(page.getByText("SP-PLOT-B12")).toBeVisible();
@@ -41,7 +45,7 @@ test("unchecking an activity removes its points immediately", async ({ page }) =
 });
 
 test("checking every activity reaches each maximum and 100/100", async ({ page }) => {
-  const boxes = page.getByRole("checkbox");
+  const boxes = page.locator(".card").getByRole("checkbox");
   for (const box of await boxes.all()) await box.check();
   for (const [id, max] of [
     ["soil-health", 25],

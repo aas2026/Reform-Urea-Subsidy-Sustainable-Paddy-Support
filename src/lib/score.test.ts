@@ -9,7 +9,7 @@ describe("score card configuration", () => {
     expect(categories).toHaveLength(5);
   });
   it("uses the capstone slide weights", () => {
-    expect(categories.map((c) => [c.name, c.weight])).toEqual([
+    expect(categories.map((c) => [c.name.en, c.weight])).toEqual([
       ["Soil health", 25],
       ["Fertiliser efficiency", 25],
       ["Straw recycling", 20],
@@ -76,6 +76,19 @@ describe("scoring", () => {
     const all = new Set(allIds);
     expect(totalScore(categories, all)).toBe(100);
     for (const c of categories) expect(categorySubtotal(c, all)).toBe(c.weight);
+  });
+});
+
+describe("translations", () => {
+  it("every category and activity has English and Bahasa Melayu text", () => {
+    for (const c of categories) {
+      expect(c.name.en.trim()).not.toBe("");
+      expect(c.name.ms.trim()).not.toBe("");
+      for (const a of c.activities) {
+        expect(a.label.en.trim()).not.toBe("");
+        expect(a.label.ms.trim()).not.toBe("");
+      }
+    }
   });
 });
 

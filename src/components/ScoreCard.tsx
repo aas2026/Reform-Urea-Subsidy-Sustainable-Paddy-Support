@@ -3,8 +3,11 @@
 import { useMemo, useState } from "react";
 import { categories, farmer, DEMO_DEFAULTS } from "@/data/scorecard";
 import { categorySubtotal, maxScore, totalScore } from "@/lib/score";
+import { useLanguage } from "@/i18n/LanguageProvider";
+import AppBar from "./AppBar";
 
 export default function ScoreCard() {
+  const { t, pick } = useLanguage();
   const [checked, setChecked] = useState<Set<string>>(() => new Set());
 
   const total = useMemo(() => totalScore(categories, checked), [checked]);
@@ -20,13 +23,15 @@ export default function ScoreCard() {
   }
 
   return (
+    <>
+    <AppBar />
     <main className="page">
       <header className="header">
         <div>
           <h1>My Paddy Field</h1>
         </div>
         <div className="total" aria-live="polite">
-          <span className="total-label">Total score</span>
+          <span className="total-label">{t("totalScore")}</span>
           <span className="total-value" data-testid="total">
             {total}
             <small> / {max}</small>
@@ -39,19 +44,18 @@ export default function ScoreCard() {
 
       {DEMO_DEFAULTS && (
         <p className="notice" role="note">
-          Demo score. Category weights follow the capstone slide; activity points are
-          proposed demo defaults to be confirmed with the pilot team.
+          {t("demoNotice")}
         </p>
       )}
 
-      <section className="profile" aria-label="Farmer, plot and season">
+      <section className="profile" aria-label={t("profileLabel")}>
         <dl>
-          <div><dt>Farmer</dt><dd>{farmer.name}</dd></div>
-          <div><dt>Farmer ID</dt><dd>{farmer.farmerId}</dd></div>
-          <div><dt>Plot ID</dt><dd>{farmer.plotId}</dd></div>
-          <div><dt>Plot</dt><dd>{farmer.plotBlock} · {farmer.plotSize}</dd></div>
-          <div><dt>Season</dt><dd>{farmer.season}</dd></div>
-          <div><dt>Scheme area</dt><dd>{farmer.area}</dd></div>
+          <div><dt>{t("farmer")}</dt><dd>{farmer.name} {t("fictional")}</dd></div>
+          <div><dt>{t("farmerId")}</dt><dd>{farmer.farmerId}</dd></div>
+          <div><dt>{t("plotId")}</dt><dd>{farmer.plotId}</dd></div>
+          <div><dt>{t("plot")}</dt><dd>{t("plotBlock")} · {farmer.plotSize}</dd></div>
+          <div><dt>{t("season")}</dt><dd>{farmer.season}</dd></div>
+          <div><dt>{t("area")}</dt><dd>{farmer.area}</dd></div>
         </dl>
       </section>
 
@@ -61,7 +65,7 @@ export default function ScoreCard() {
           return (
             <fieldset key={c.id} className="card">
               <legend>
-                <span>{c.name}</span>
+                <span>{pick(c.name)}</span>
                 <span className="subtotal" data-testid={`subtotal-${c.id}`}>
                   {sub} / {c.weight}
                 </span>
@@ -75,13 +79,13 @@ export default function ScoreCard() {
                         checked={checked.has(a.id)}
                         onChange={() => toggle(a.id)}
                       />
-                      <span className="activity">{a.label}</span>
+                      <span className="activity">{pick(a.label)}</span>
                       <span
                         className={checked.has(a.id) ? "points earned" : "points"}
                         data-testid={`points-${a.id}`}
                       >
                         {checked.has(a.id) ? a.points : 0} / {a.points}
-                        <span className="sr-only"> points</span>
+                        <span className="sr-only"> {t("points")}</span>
                       </span>
                     </label>
                   </li>
@@ -94,10 +98,11 @@ export default function ScoreCard() {
 
       <footer className="footer">
         <button type="button" className="reset" onClick={() => setChecked(new Set())}>
-          Reset
+          {t("reset")}
         </button>
-        <p>Sample data only. Selections reset on reload. All farmer, plot and season details are fictional.</p>
+        <p>{t("footer")}</p>
       </footer>
     </main>
+    </>
   );
 }

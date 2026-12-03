@@ -9,18 +9,23 @@
  *     category's weight.
  * `npm test` checks both rules, so a typo will be caught.
  *
+ * Names and labels are in English (en) and Bahasa Melayu (ms). The Malay
+ * wording is a draft to check with the supervisor or an IADA officer.
+ *
  * All farmer, plot and season details are fictional.
  */
 
+import type { Bilingual } from "@/i18n/dictionary";
+
 export type Activity = {
   id: string;
-  label: string;
+  label: Bilingual;
   points: number;
 };
 
 export type Category = {
   id: string;
-  name: string;
+  name: Bilingual;
   weight: number;
   activities: Activity[];
 };
@@ -28,10 +33,9 @@ export type Category = {
 export const DEMO_DEFAULTS = true; // set to false once the pilot team confirms the points
 
 export const farmer = {
-  name: "Encik Ahmad bin Ismail (fictional)",
+  name: "Encik Ahmad bin Ismail",
   farmerId: "SP-DEMO-0001",
   plotId: "SP-PLOT-B12",
-  plotBlock: "Block B (sample)",
   plotSize: "1.2 ha",
   season: "Musim Utama 2026/2027",
   area: "IADA Seberang Perak",
@@ -40,47 +44,117 @@ export const farmer = {
 export const categories: Category[] = [
   {
     id: "soil-health",
-    name: "Soil health",
+    name: { en: "Soil health", ms: "Kesihatan tanah" },
     weight: 25,
     activities: [
-      { id: "soil-test", label: "Complete a soil test", points: 10 },
-      { id: "soil-results", label: "Record soil pH and nutrient results", points: 15 },
+      {
+        id: "soil-test",
+        label: {
+          en: "Complete a soil test",
+          ms: "Jalankan ujian tanah",
+        },
+        points: 10,
+      },
+      {
+        id: "soil-results",
+        label: {
+          en: "Record soil pH and nutrient results",
+          ms: "Rekod keputusan pH dan nutrien tanah",
+        },
+        points: 15,
+      },
     ],
   },
   {
     id: "fertiliser",
-    name: "Fertiliser efficiency",
+    name: { en: "Fertiliser efficiency", ms: "Kecekapan baja" },
     weight: 25,
     activities: [
-      { id: "fert-recommendation", label: "Record the soil-based fertiliser recommendation", points: 10 },
-      { id: "fert-rate", label: "Follow the recommended application rate", points: 15 },
+      {
+        id: "fert-recommendation",
+        label: {
+          en: "Record the soil-based fertiliser recommendation",
+          ms: "Rekod cadangan baja berdasarkan ujian tanah",
+        },
+        points: 10,
+      },
+      {
+        id: "fert-rate",
+        label: {
+          en: "Follow the recommended application rate",
+          ms: "Ikut kadar pembajaan yang disyorkan",
+        },
+        points: 15,
+      },
     ],
   },
   {
     id: "straw",
-    name: "Straw recycling",
+    name: { en: "Straw recycling", ms: "Kitar semula jerami" },
     weight: 20,
     activities: [
-      { id: "straw-recycle", label: "Recycle paddy straw using an agreed method", points: 15 },
-      { id: "straw-record", label: "Record the recycling method and quantity", points: 5 },
+      {
+        id: "straw-recycle",
+        label: {
+          en: "Recycle paddy straw using an agreed method",
+          ms: "Kitar semula jerami padi menggunakan kaedah yang dipersetujui",
+        },
+        points: 15,
+      },
+      {
+        id: "straw-record",
+        label: {
+          en: "Record the recycling method and quantity",
+          ms: "Rekod kaedah dan kuantiti kitar semula",
+        },
+        points: 5,
+      },
     ],
   },
   {
     id: "outcomes",
-    name: "Farmer outcomes",
+    name: { en: "Farmer outcomes", ms: "Pencapaian petani" },
     weight: 20,
     activities: [
-      { id: "yield", label: "Record harvest yield in t/ha", points: 10 },
-      { id: "income", label: "Record farm income for the season", points: 10 },
+      {
+        id: "yield",
+        label: {
+          en: "Record harvest yield in t/ha",
+          ms: "Rekod hasil tuaian dalam t/ha",
+        },
+        points: 10,
+      },
+      {
+        id: "income",
+        label: {
+          en: "Record farm income for the season",
+          ms: "Rekod pendapatan ladang bagi musim ini",
+        },
+        points: 10,
+      },
     ],
   },
   {
     id: "environment",
-    name: "Environmental performance",
+    name: { en: "Environmental performance", ms: "Prestasi alam sekitar" },
     weight: 10,
     activities: [
-      { id: "water-quality", label: "Complete and record an agreed water-quality observation", points: 5 },
-      { id: "biodiversity", label: "Complete and record a field biodiversity observation", points: 5 },
+      {
+        id: "water-quality",
+        label: {
+          en: "Complete and record an agreed water-quality observation",
+          ms: "Jalankan dan rekod pemerhatian kualiti air yang dipersetujui",
+        },
+        points: 5,
+      },
+      {
+        id: "biodiversity",
+        label: {
+          en: "Complete and record a field biodiversity observation",
+          ms: "Jalankan dan rekod pemerhatian biodiversiti di sawah",
+        },
+        points: 5,
+      },
     ],
   },
 ];

@@ -26,7 +26,7 @@ export function validateConfig(categories: Category[]): string[] {
   for (const c of categories) {
     const sum = c.activities.reduce((s, a) => s + a.points, 0);
     if (sum !== c.weight) {
-      problems.push(`"${c.name}" activities add up to ${sum}, but its weight is ${c.weight}.`);
+      problems.push(`"${c.name.en}" activities add up to ${sum}, but its weight is ${c.weight}.`);
     }
     for (const a of c.activities) {
       if (ids.has(a.id)) problems.push(`Duplicate activity id "${a.id}".`);

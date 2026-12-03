@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 export default function Error({ error, retry }: { error: unknown; retry: () => void }) {
+  const { t } = useLanguage();
   useEffect(() => {
     // Shows in the browser console and Vercel logs; the user sees plain words only.
     console.error("score card failed to render", error);
@@ -10,10 +12,10 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
 
   return (
     <main className="page message-page">
-      <h1>Something went wrong</h1>
-      <p>The score card could not load. Your selections were not saved anywhere.</p>
+      <h1>{t("errorTitle")}</h1>
+      <p>{t("errorText")}</p>
       <button type="button" className="reset" onClick={() => retry()}>
-        Try again
+        {t("tryAgain")}
       </button>
     </main>
   );

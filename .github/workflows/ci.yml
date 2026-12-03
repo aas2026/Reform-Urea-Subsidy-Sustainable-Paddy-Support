@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Lint, type check, unit tests, build
+        run: npm run check
+      - name: Install browser for acceptance tests
+        run: npx playwright install --with-deps chromium
+      - name: BRIEF.md acceptance tests
+        run: npm run test:e2e

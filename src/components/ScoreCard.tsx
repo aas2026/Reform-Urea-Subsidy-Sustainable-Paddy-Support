@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { categories, farmer, DEMO_DEFAULTS } from "@/data/scorecard";
-import { categorySubtotal, maxScore, totalScore } from "@/lib/score";
+import { categorySubtotal, maxScore, ratingBand, totalScore } from "@/lib/score";
+import { bandLabelKey } from "@/i18n/dictionary";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import AppBar from "./AppBar";
 
@@ -12,6 +13,7 @@ export default function ScoreCard() {
 
   const total = useMemo(() => totalScore(categories, checked), [checked]);
   const max = maxScore(categories);
+  const band = ratingBand(total);
 
   function toggle(id: string) {
     setChecked((prev) => {
@@ -30,15 +32,23 @@ export default function ScoreCard() {
         <div>
           <h1>My Paddy Field</h1>
         </div>
-        <div className="total" aria-live="polite">
-          <span className="total-label">{t("totalScore")}</span>
-          <span className="total-value" data-testid="total">
-            {total}
-            <small> / {max}</small>
-          </span>
-          <div className="bar" aria-hidden="true">
-            <div className="bar-fill" style={{ width: `${(total / max) * 100}%` }} />
+        <div className="total">
+          <div aria-live="polite" aria-atomic="true">
+            <span className="total-label">{t("totalScore")}</span>
+            <span className="total-value" data-testid="total">
+              {total}
+              <small> / {max}</small>
+            </span>
+            <div className="bar" aria-hidden="true">
+              <div className="bar-fill" style={{ width: `${(total / max) * 100}%` }} />
+            </div>
+            <p className="band">
+              <span className="band-label">{t("bandLabel")}: </span>
+              <strong data-testid="band" data-band={band}>{t(bandLabelKey[band])}</strong>
+            </p>
           </div>
+          {/* Outside the live region so it is not re-read on every tick. */}
+          <p className="band-note" data-testid="band-note">{t("bandNote")}</p>
         </div>
       </header>
 

@@ -30,6 +30,28 @@ export type Category = {
   activities: Activity[];
 };
 
+export type BandId = "strong" | "good" | "developing" | "starting";
+
+export type RatingBand = {
+  id: BandId;
+  /** Lowest total (inclusive) that falls in this band. */
+  min: number;
+};
+
+/**
+ * Practice rating bands, highest first (ARCHITECTURE.md section 5.1).
+ * Each band runs from its `min` up to one below the next band's `min`;
+ * the top band runs to 100. Proposed demo defaults, to be confirmed with
+ * the pilot team together with the activity points. Labels live in
+ * src/i18n/dictionary.ts and describe practice, never eligibility.
+ */
+export const ratingBands: RatingBand[] = [
+  { id: "strong", min: 80 },
+  { id: "good", min: 60 },
+  { id: "developing", min: 40 },
+  { id: "starting", min: 0 },
+];
+
 export const DEMO_DEFAULTS = true; // set to false once the pilot team confirms the points
 
 export const farmer = {

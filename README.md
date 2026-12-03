@@ -59,3 +59,8 @@ needed. Each pull request gets its own preview URL; check it with `docs/SMOKE-TE
 served from Vercel's CDN; the sign-in check runs in Singapore (`sin1`, set in `vercel.json`).
 
 All farmer, plot and season data is fictional.
+
+## Design mockups
+
+Static screenshots of every screen are in `docs/mockups/`. The clickable version is
+`public/prototype/index.html`, served at `/prototype`.

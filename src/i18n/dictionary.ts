@@ -50,6 +50,25 @@ const en = {
   plotBlock: "Block B (sample)",
   season: "Season",
   area: "Scheme area",
+  // "How the score works" panel. Numbers are never typed here: {placeholders}
+  // are filled from src/data/scorecard.ts and src/lib/score.ts.
+  howTitle: "How the score works",
+  howEarn: "Each ticked activity earns its full points. An unticked activity earns no points.",
+  howSum:
+    "A category subtotal is the sum of its earned points. The total is the sum of the {count} category subtotals, out of {max}.",
+  howSource:
+    "Category weights come from the capstone slide. Activity points and rating bands are proposed demo defaults, to be confirmed with the pilot team.",
+  howPointsHeading: "Points for each activity",
+  howActivity: "Activity",
+  howPoints: "Points",
+  howCategoryMax: "{name} subtotal (most it can reach)",
+  howTotalMax: "Total (most it can reach)",
+  howBandsHeading: "Practice bands",
+  howBand: "Band",
+  howRange: "Total score",
+  howRangeValue: "{min} to {max}",
+  howNotDecision:
+    "This is a score of activity completion. It is not an eligibility decision, and it does not measure yield or income values.",
   points: "points",
   reset: "Reset",
   footer: "Sample data only. Selections reset on reload. All farmer, plot and season details are fictional.",
@@ -98,6 +117,23 @@ const ms: Record<Key, string> = {
   plotBlock: "Blok B (contoh)",
   season: "Musim",
   area: "Kawasan skim",
+  howTitle: "Cara skor dikira",
+  howEarn: "Setiap aktiviti yang ditanda mendapat mata penuh. Aktiviti yang tidak ditanda tidak mendapat mata.",
+  howSum:
+    "Subjumlah kategori ialah jumlah mata yang diperoleh dalam kategori itu. Jumlah skor ialah jumlah {count} subjumlah kategori, daripada {max}.",
+  howSource:
+    "Wajaran kategori diambil daripada slaid capstone. Mata aktiviti dan tahap amalan ialah nilai demo cadangan yang perlu disahkan oleh pasukan projek rintis.",
+  howPointsHeading: "Mata bagi setiap aktiviti",
+  howActivity: "Aktiviti",
+  howPoints: "Mata",
+  howCategoryMax: "Subjumlah {name} (paling tinggi)",
+  howTotalMax: "Jumlah (paling tinggi)",
+  howBandsHeading: "Tahap amalan",
+  howBand: "Tahap",
+  howRange: "Jumlah skor",
+  howRangeValue: "{min} hingga {max}",
+  howNotDecision:
+    "Ini ialah skor pelaksanaan aktiviti. Ia bukan keputusan kelayakan, dan ia tidak mengukur nilai hasil tuaian atau pendapatan.",
   points: "mata",
   reset: "Set semula",
   footer:
@@ -119,3 +155,15 @@ export const bandLabelKey: Record<BandId, Key> = {
   developing: "bandDeveloping",
   starting: "bandStarting",
 };
+
+/**
+ * Fills {placeholders} in a dictionary string, e.g. fill("{min} to {max}",
+ * { min: 0, max: 39 }). Throws if a placeholder has no value, so a missing
+ * number shows up in tests rather than as "{max}" on screen.
+ */
+export function fill(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (_, name: string) => {
+    if (!(name in values)) throw new Error(`No value for {${name}} in "${template}"`);
+    return String(values[name]);
+  });
+}

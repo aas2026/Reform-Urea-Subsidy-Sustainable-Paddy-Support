@@ -1,7 +1,7 @@
 # Architecture: My Paddy Field score card
 
 **Capstone:** Reform Urea Subsidy: Sustainable Paddy Support at IADA Seberang Perak
-**Status:** MVP draft, 3 December 2026 (updated: demo sign-in, English / Bahasa Melayu; agreed tickets and build order in section 12)
+**Status:** MVP draft, 3 December 2026 (updated: demo sign-in, English / Bahasa Melayu; agreed tickets and build order in section 12). 4 December 2026: Neon Postgres database connected but not yet used (section 6.1)
 **Read with:** `BRIEF.md` (what the app does and for whom) and `AGENTS.md` (house rules)
 
 ## 1. Purpose in one sentence
@@ -24,14 +24,18 @@ Vercel server (Singapore, sin1)
   src/proxy.ts     no session cookie: / redirects to /sign-in; signed in: /sign-in redirects to /
   src/app/actions.ts  signIn checks the demo account and sets an HttpOnly cookie; signOut deletes it
   src/lib/auth.ts  the one fictional officer account
+  src/lib/db.ts    Neon Postgres connection (DATABASE_URL); connected, not used by any page yet
 
 GitHub   code and history; every pull request runs CI (lint, types, tests, build, browser tests)
    |
    v  builds each branch (preview) and main (production)
 Vercel   serves the pages from its CDN; proxy and sign-in actions run in sin1
+   |
+   v  DATABASE_URL (Vercel environment variable, never in Git)
+Neon     Postgres project icy-truth-07153652; no tables or queries yet (section 6.1)
 ```
 
-There is **no database and no outside service**. The only server code is the demo sign-in: a redirect check and two small actions. The pages themselves are pre-rendered at build time.
+The app is **connected to a Neon Postgres database but does not use it yet**: no page reads or writes it, and nothing about farmers or officers is stored. The only server code in use is the demo sign-in: a redirect check and two small actions. The pages themselves are pre-rendered at build time.
 
 ## 3. From brief to architecture
 
@@ -133,17 +137,35 @@ The numbers in the panel are **generated from the config**, not typed into the t
 | Sign-in check and redirects | Vercel server, Singapore (`sin1`) | Nothing stored; reads and sets one cookie |
 | Hosting | Vercel CDN (static files) | Built HTML, CSS, JS |
 | Code and checks | GitHub and GitHub Actions | Source, tests, history |
+| Database | Neon Postgres (project icy-truth-07153652) | Nothing yet; connection only (section 6.1) |
 
-Nothing in the browser is a security control. That is acceptable here because the app stores nothing, sends nothing and decides nothing official. There are no secrets or environment variables, and all data is fictional.
+Nothing in the browser is a security control. That is acceptable here because the app stores nothing, sends nothing and decides nothing official. All data is fictional. The only secrets are the Neon connection strings (section 6.1).
 
 **About the demo sign-in.** The password is checked on the server, the error message never says which part was wrong, and the session cookie is `HttpOnly`, `Secure` in production and `SameSite=Lax`, so page scripts cannot read it. But the demo account is printed on the sign-in page and the cookie holds a fixed value, so this is a **demo gate, not a security control**. Real accounts would need a database, hashed and salted passwords, rate limits on sign-in, and signed sessions (Build With Me 3.6, 3.7, 4.4).
 
-## 7. Key decisions
+### 6.1 Database connection (Neon)
+
+Added 4 December 2026 at the project owner's request. The app is **connected** to a Neon Postgres project but **no feature uses it yet**.
+
+| Item | Where |
+|---|---|
+| `DATABASE_URL` (pooled) | Vercel environment variables (Production, Preview, Development), type Sensitive |
+| `DATABASE_URL_UNPOOLED` (direct, for migrations and admin tools) | Vercel environment variables, same targets |
+| Local development | `.env` copied from `.env.example`; `.env*` is git-ignored except `.env.example` |
+| Code | `src/lib/db.ts`: `getSql()` returns a query function from `@neondatabase/serverless`; server code only |
+
+Rules:
+- Connection strings are never committed, printed in logs or sent to the browser. `src/lib/db.ts` is imported only from server code.
+- Previews and production currently share the same database (main branch). Before any feature writes data, give previews their own Neon branch.
+- This does **not** bring anything in section 8 into scope. Storing anything (shared records, real accounts, farmer data) is a new idea: write it into this file first (section 8 rule), with a schema, who can read it, and how personal data is kept out or protected.
+
+
 
 | Decision | Why | Trade-off |
 |---|---|---|
 | Next.js App Router with TypeScript, one client component | Brief requires it; types catch config mistakes early | Heavier than plain HTML for one page |
 | Config file, not a database | Weights and points change rarely and must be reviewable in Git | Changing points needs a code change and redeploy |
+| Neon Postgres connected ahead of any feature that uses it (section 6.1) | Project owner's request; ready for later tickets | One secret to manage in Vercel; no data stored yet |
 | Recalculate from the selection every time | Unticking can never leave stale points | None at this size |
 | No persistence | Brief: selections reset on reload; avoids storing farmer data | An officer can't save a session |
 | Demo sign-in, no database | Reviewers see the sign-in flow without storing anyone's details | Anyone who reads the page can sign in; not for real use |
@@ -188,6 +210,7 @@ Each of these would add a server, a database and personal data. Adding any of th
 - Confirm the activity points **and the rating band thresholds** with the pilot team, then set `DEMO_DEFAULTS = false`.
 - Check the Bahasa Melayu agricultural terms (including the band labels and guidance text) with the supervisor or an IADA officer.
 - Run the phone and accessibility pass with a field officer (keyboard, screen reader labels, contrast, 44px targets, outdoor readability).
+- What will the Neon database store first, and does that stay inside BRIEF.md's scope? (section 6.1)
 
 ## 12. Agreed tickets (build order)
 

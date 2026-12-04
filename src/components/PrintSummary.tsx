@@ -23,7 +23,7 @@ export default function PrintSummary({ checked, total, max, band }: Props) {
   // Show the summary (and stamp the date) whenever printing starts, from the
   // button or Ctrl+P / Cmd+P. flushSync puts it on the page before the browser
   // lays out the printout. If a browser never fires these events, the print
-  // stylesheet falls back to printing the score card as it is on screen.
+  // stylesheet falls back to printing the on-screen score card.
   useEffect(() => {
     const start = () => flushSync(() => setPrintedAt(new Date()));
     const end = () => setPrintedAt(null);

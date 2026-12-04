@@ -188,7 +188,7 @@ Rules:
 - A **Print summary** / **Cetak ringkasan** button beside Reset calls `window.print()`. The hint under it says to choose "Save as PDF" in the print window; the PDF comes from the browser.
 - `src/components/PrintSummary.tsx` is put on the page only between the browser's `beforeprint` and `afterprint` events (so Ctrl+P / Cmd+P work too), and the screen and screen readers never get a second copy of the card. It shows the sample case, each category's ticked activities (or "None ticked"), subtotals, the total, the band with its "not an eligibility decision" note, the demo-score note while `DEMO_DEFAULTS` is on, and "Printed by Officer Demo (FO-0001) on <date>".
 - Numbers come from `score.ts` (`categorySubtotal`, `tickedActivities`); no scoring maths in the component.
-- The `@media print` rules in `globals.css` print only the summary, on one A4 page. If a browser never fires `beforeprint`, the `:has()` rule falls back to printing the score card as it is on screen.
+- The `@media print` rules in `globals.css` print only the summary, on one A4 page. If a browser never fires `beforeprint`, the `:has()` rule falls back to printing the score card as it is on screen, without its buttons. On screen the summary is always hidden, even if a browser misses `afterprint`.
 - If the browser has no print window (some in-app browsers), the hint turns into an alert that says to open the page in Chrome, Edge or Safari.
 - Nothing is stored or sent. Tests: `src/lib/score.test.ts` (`tickedActivities`) and `e2e/print.spec.ts` (content, language, one A4 page, no network request, no print window).
 

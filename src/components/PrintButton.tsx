@@ -22,8 +22,10 @@ export default function PrintButton() {
       <button type="button" className="reset" onClick={print} aria-describedby="print-hint">
         {t("printButton")}
       </button>
-      <p id="print-hint" className="print-hint" role={unavailable ? "alert" : undefined}>
-        {unavailable ? t("printUnavailable") : t("printHint")}
+      <p id="print-hint" className="print-hint">{t("printHint")}</p>
+      {/* Always on the page, so screen readers announce the text when it appears. */}
+      <p className="print-alert" role="alert" data-testid="print-alert">
+        {unavailable ? t("printUnavailable") : ""}
       </p>
     </div>
   );

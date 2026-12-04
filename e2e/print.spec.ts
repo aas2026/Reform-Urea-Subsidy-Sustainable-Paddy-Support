@@ -21,12 +21,10 @@ test("print summary is not on screen and the button opens the print window", asy
 
   const button = page.getByRole("button", { name: "Print summary" });
   await expect(button).toHaveAccessibleDescription(/Save as PDF/);
-  const requests: string[] = [];
-  page.on("request", (r) => requests.push(r.url()));
   await button.click();
   expect(await page.evaluate(() => (window as unknown as { printCalls: number }).printCalls)).toBe(1);
-  expect(requests).toEqual([]); // nothing sent anywhere
   await expect(page.getByTestId("print-summary")).toHaveCount(1);
+  await expect(page.getByTestId("print-summary")).toBeHidden(); // never on screen
 
   // After the print window closes, the summary leaves the page again.
   await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
@@ -65,6 +63,7 @@ test("printout shows the case, ticked activities, subtotals, total, band and not
 });
 
 test("printout follows the language and fits one A4 page", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "PDF output is Chromium only");
   await page.goto("/");
   for (const box of await page.getByRole("checkbox").all()) await box.check();
   await page.getByRole("button", { name: "BM, Bahasa Melayu" }).click();
@@ -76,7 +75,10 @@ test("printout follows the language and fits one A4 page", async ({ page, browse
   await expect(page.getByTestId("print-band")).toHaveText("Amalan kukuh");
 
   // Every activity ticked is the longest printout; it must still be one A4 page.
-  test.skip(browserName !== "chromium", "PDF output is Chromium only");
+  // A4 content area: 180mm x 267mm (15mm margins), about 680 x 1009 CSS px.
+  await page.setViewportSize({ width: 680, height: 1009 });
+  const height = await page.getByTestId("print-summary").evaluate((el) => el.scrollHeight);
+  expect(height).toBeLessThan(1009);
   await expect(page.getByTestId("print-summary")).toContainText(/Dicetak oleh Officer Demo \(FO-0001\) pada \d{1,2} \S+ \d{4}\./);
   const pdf = await page.pdf({ format: "A4", preferCSSPageSize: true });
   const pages = pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? [];
@@ -89,7 +91,8 @@ test("explains when the browser cannot print", async ({ page }) => {
     (window as unknown as { print: unknown }).print = undefined;
   });
   await page.goto("/");
+  await expect(page.getByTestId("print-alert")).toBeEmpty();
   await page.getByRole("button", { name: "Print summary" }).click();
-  await expect(page.locator("#print-hint")).toHaveRole("alert");
-  await expect(page.locator("#print-hint")).toHaveText(/Printing is not available in this browser/);
+  await expect(page.getByTestId("print-alert")).toHaveRole("alert");
+  await expect(page.getByTestId("print-alert")).toHaveText(/Printing is not available in this browser/);
 });

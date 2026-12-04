@@ -189,13 +189,18 @@ h1 { margin: 4px 0 0; font-size: 1.6rem; }
 .footer-actions { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
 .print-action { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
 .print-hint { margin: 0; max-width: 22rem; }
+.print-alert:empty { display: none; }
+.print-alert { margin: 0; flex-basis: 100%; color: #8c1d18; font-weight: 600; }
+/* Off screen even if a browser misses "afterprint". */
+.print-summary { display: none; }
 @media print {
   @page { size: A4; margin: 15mm; }
   body { background: #fff; color: #000; font-size: 11pt; }
-  /* :has() keeps the on-screen card printable if a browser never adds the summary. */
+  /* :has() keeps the on-screen card (without its buttons) printable if a browser never adds the summary. */
   body:has(.print-summary) .appbar,
   .page:has(.print-summary) > *:not(.print-summary) { display: none !important; }
   .appbar-right, .footer-actions { display: none; }
+  .print-summary { display: block; }
   .page { max-width: none; padding: 0; }
   .print-summary h2 { font-size: 16pt; margin: 0 0 8pt; }
   .print-case {

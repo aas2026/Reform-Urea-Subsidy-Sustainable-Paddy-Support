@@ -88,7 +88,7 @@ const en = {
   printTitle: "Score card summary",
   printCategory: "Category",
   printTicked: "Ticked activities",
-  printSubtotal: "Points",
+  printSubtotal: "Subtotal",
   printNoneTicked: "None ticked",
   printTotal: "Total",
   printedBy: "Printed by",
@@ -162,16 +162,16 @@ const ms: Record<Key, string> = {
   guidanceLabel: "Panduan (tiada markah)",
   printButton: "Cetak ringkasan",
   printHint: "Untuk menyimpan PDF, pilih \"Simpan sebagai PDF\" dalam tetingkap cetak.",
-  printUnavailable: "Pencetakan tidak tersedia dalam pelayar ini. Buka halaman dalam Chrome, Edge atau Safari untuk mencetak atau menyimpan PDF.",
+  printUnavailable: "Pencetakan tidak tersedia dalam pelayar ini. Buka halaman ini dalam Chrome, Edge atau Safari untuk mencetak atau menyimpan PDF.",
   printTitle: "Ringkasan kad skor",
   printCategory: "Kategori",
   printTicked: "Aktiviti yang ditandakan",
-  printSubtotal: "Mata",
+  printSubtotal: "Subjumlah",
   printNoneTicked: "Tiada yang ditandakan",
   printTotal: "Jumlah",
   printedBy: "Dicetak oleh",
   printedOn: "pada",
-  printFoot: "Data contoh rekaan. Tiada apa-apa di halaman ini disimpan atau dihantar.",
+  printFoot: "Data contoh rekaan. Tiada apa-apa pada halaman ini disimpan atau dihantar.",
 };
 
 export const dictionary: Record<Lang, Record<Key, string>> = { en, ms };

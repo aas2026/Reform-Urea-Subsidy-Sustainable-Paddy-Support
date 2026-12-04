@@ -126,7 +126,7 @@ export const categories: Category[] = [
     weight: 20,
     guidance: {
       en: "No open burning. Break down straw without burning.",
-      ms: "Jangan bakar terbuka. Uraikan jerami tanpa membakar.",
+      ms: "Jangan bakar jerami secara terbuka. Uraikan jerami tanpa membakar.",
     },
     activities: [
       {

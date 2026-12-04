@@ -37,7 +37,7 @@ describe("slide guidance (ARCHITECTURE.md section 4.1, not scored)", () => {
   it("straw recycling shows the no open burning note in EN and BM", () => {
     expect(byId("straw").guidance).toEqual({
       en: "No open burning. Break down straw without burning.",
-      ms: "Jangan bakar terbuka. Uraikan jerami tanpa membakar.",
+      ms: "Jangan bakar jerami secara terbuka. Uraikan jerami tanpa membakar.",
     });
   });
 

@@ -75,14 +75,21 @@ export default function ScoreCard() {
       <section className="grid">
         {categories.map((c) => {
           const sub = categorySubtotal(c, checked);
+          const guidanceId = c.guidance ? `guidance-${c.id}` : undefined;
           return (
-            <fieldset key={c.id} className="card">
+            <fieldset key={c.id} className="card" aria-describedby={guidanceId}>
               <legend>
                 <span>{pick(c.name)}</span>
                 <span className="subtotal" data-testid={`subtotal-${c.id}`}>
                   {sub} / {c.weight}
                 </span>
               </legend>
+              {c.guidance && (
+                <p className="guidance" id={guidanceId} data-testid={guidanceId}>
+                  <span className="guidance-label">{t("guidanceLabel")}: </span>
+                  {pick(c.guidance)}
+                </p>
+              )}
               <ul>
                 {c.activities.map((a) => (
                   <li key={a.id}>

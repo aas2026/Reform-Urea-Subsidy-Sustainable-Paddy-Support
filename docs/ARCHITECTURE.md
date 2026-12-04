@@ -47,7 +47,7 @@ There is **no database and no outside service**. The only server code is the dem
 | *Added after the brief:* Bahasa Melayu | Every label in EN and BM; switch on sign-in and in the app bar; ticks stay when switching |
 | Show a rating band with the score | `ratingBand(total)` in `score.ts`, bands in `scorecard.ts`, shown under the total (section 5.1) |
 | Explain where the score came from | "How the score works" panel generated from the config (section 5.2) |
-| Show the slide's soil and burning guidance (planned) | Guidance text on two categories, not scored (section 4.1) |
+| Show the slide's soil and burning guidance | Guidance text on two categories, not scored (section 4.1) |
 | Print a one-page summary (planned, after the capstone presentation) | Browser print only, no server code (section 7) |
 
 ## 4. Data model
@@ -55,8 +55,9 @@ There is **no database and no outside service**. The only server code is the dem
 The whole score card is one typed configuration file, `src/data/scorecard.ts`.
 
 ```ts
-type Activity = { id: string; label: string; points: number };
-type Category = { id: string; name: string; weight: number; activities: Activity[] };
+type Bilingual = { en: string; ms: string };
+type Activity = { id: string; label: Bilingual; points: number };
+type Category = { id: string; name: Bilingual; weight: number; activities: Activity[]; guidance?: Bilingual };
 ```
 
 | Category | Weight (slide) | Activities and points (BRIEF.md demo defaults) |
@@ -82,7 +83,10 @@ The capstone slide also gives field guidance. It is shown as **guidance text onl
 | Soil health | Target soil pH 5.3 to 6.1 (slide baseline for IADA Seberang Perak). |
 | Straw recycling | No open burning. Break down straw without burning. |
 
-In the config this is an optional `guidance?: Bilingual` on `Category`. Tests check that adding it leaves the weights at 100 and each category's points equal to its weight.
+In the config this is an optional `guidance?: Bilingual` on `Category` (EN + BM; the BM is a draft for the reviewer, section 11). `ScoreCard` shows it in a `<p class="guidance">` labelled "Guidance (not scored)" / "Panduan (tiada markah)" (`guidanceLabel` in the dictionary), and the category's `<fieldset>` points to it with `aria-describedby` so screen readers hear it with the checkboxes. `score.ts` never reads it.
+
+- `validateConfig()` flags guidance that is missing its English or Bahasa Melayu text.
+- Tests check that adding it leaves the weights at 100, each category's points equal to its weight, and ticking every box still gives 100/100; browser tests check both languages, laptop and phone, and that the guidance has no checkbox.
 
 ## 5. Scoring
 

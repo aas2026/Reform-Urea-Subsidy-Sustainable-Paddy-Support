@@ -67,6 +67,11 @@ h1 { margin: 4px 0 0; font-size: 1.6rem; }
   white-space: nowrap;
 }
 .card ul { list-style: none; padding: 0; margin: 8px 0 0; clear: both; }
+.card .guidance {
+  clear: both; margin: 8px 0 0; padding: 8px 10px; border-left: 3px solid var(--accent);
+  background: var(--bg); color: var(--muted); font-size: 0.9rem;
+}
+.guidance-label { font-weight: 700; }
 .card li + li { border-top: 1px dashed var(--line); }
 .card label {
   display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start;

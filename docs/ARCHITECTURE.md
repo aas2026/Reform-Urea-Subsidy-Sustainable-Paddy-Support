@@ -1,7 +1,7 @@
 # Architecture: My Paddy Field score card
 
 **Capstone:** Reform Urea Subsidy: Sustainable Paddy Support at IADA Seberang Perak
-**Status:** MVP draft, 3 December 2026 (updated: demo sign-in, English / Bahasa Melayu; agreed tickets and build order in section 12). 4 December 2026: Neon Postgres database connected but not yet used (section 6.1)
+**Status:** MVP draft, 3 December 2026 (updated: demo sign-in, English / Bahasa Melayu; agreed tickets and build order in section 12). 4 December 2026: Neon Postgres database connected but not yet used (section 6.1). 4 December 2026: print summary (7.1), accessibility pass (9.1), demo script (`docs/DEMO-SCRIPT.md`)
 **Read with:** `BRIEF.md` (what the app does and for whom) and `AGENTS.md` (house rules)
 
 ## 1. Purpose in one sentence
@@ -204,7 +204,7 @@ Each of these would add a server, a database and personal data. Adding any of th
 
 | Gate | Tool | When |
 |---|---|---|
-| Lint, type check, unit tests, build | `npm run check` | Before every commit |
+| Lint, type check, unit tests (including the demo script's promised scores), build | `npm run check` | Before every commit |
 | BRIEF.md acceptance checks in a real browser, laptop and phone | `npm run test:e2e` (Playwright) | Every pull request, in CI |
 | Review by a different AI model | Raw diff and brief, findings fixed or answered | Before merging |
 | Accessibility: WCAG 2.2 A/AA rules, 44px targets, keyboard only | `e2e/a11y.spec.ts` (axe-core and Playwright) | Every pull request, in CI |
@@ -257,4 +257,4 @@ Each ticket is a GitHub Issue (listed with links in `docs/TICKETS.md`), names th
 | 5 | Confirm activity points and bands with the pilot team, then `DEMO_DEFAULTS = false` | 4, 5.1, 11 | Needs the pilot team's answer |
 | 6 | Bahasa Melayu terms reviewed by supervisor or IADA officer | 11 | Includes new band and guidance text |
 | 7 | Phone and accessibility pass with a field officer | 3, 9, 9.1, 11 | Automated pass and fixes done 4 December 2026; field-officer session still to do. Findings become fixes or new tickets (rule in section 8) |
-| 8 | README and demo script polish | 9, README, `docs/SMOKE-TEST.md` | Last, once the screens are final |
+| 8 | README and demo script polish | 9, README, `docs/SMOKE-TEST.md`, `docs/DEMO-SCRIPT.md` | Done 4 December 2026; `src/lib/demo-script.test.ts` replays the script's scores through `score.ts` |

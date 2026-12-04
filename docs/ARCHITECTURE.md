@@ -217,9 +217,9 @@ Each of these would add a server, a database and personal data. Adding any of th
 The automated part ran on 4 December 2026. `e2e/a11y.spec.ts` runs on every pull request at laptop and phone size:
 
 - axe-core WCAG 2.0, 2.1 and 2.2 A/AA rules on sign-in (with and without the error), the score card (empty, every box ticked, "How the score works" open, BM) and the not-found page. No violations.
-- Every visible button, link, input, panel summary and activity row is at least 44 x 44px. Fixed in this pass: Reset, Print summary and Sign out were 36px tall, and the EN / BM switch was 34px.
-- Keyboard only: Tab reaches each activity in order with a visible focus outline, Space ticks and unticks, Enter works on Reset and the language switch; a failed sign-in moves focus to the error and the field is described by it.
-- Outdoor readability: grey (muted) text darkened from about 5.5:1 to about 7:1 contrast on the page background.
+- Every visible button, link, input, panel summary and activity row is at least 44 x 44px, on sign-in, the score card and the not-found page. Fixed in this pass: Reset, Print summary and Sign out were 36px tall, and the EN / BM switch was 34px. On a 360px phone nothing scrolls sideways and the app bar stays within two rows.
+- Keyboard only: Tab visits the activities in page order, then Reset, then Print summary; Space ticks and unticks; Enter opens and closes "How the score works" and works on Reset and the language switch; a failed sign-in moves focus to the error and the field is described by it. Every kind of control shows a solid focus outline at least 2px wide (fixed: the EN / BM focus outline on the dark app bar was 2.9:1, now light green; sign-in field borders were 1.8:1 against white, now above 3:1).
+- Outdoor readability: grey (muted) text darkened from about 5.3:1 to about 7.3:1 contrast on the page background. Green accent text (subtotals, band, panel title) stays at about 5:1, which passes WCAG AA; it is bold or large, and the field-officer check will show whether it needs darkening.
 
 Still needs a person (section 11): a field officer on a real phone, outdoors, and a screen reader listened to by ear (TalkBack or VoiceOver). The checklist is in `docs/SMOKE-TEST.md`.
 

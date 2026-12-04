@@ -21,3 +21,17 @@ There is no payment or database in this MVP, and the only account is the fiction
 ## User acceptance test
 
 Give one field officer (or a classmate playing one) this task without help: "This farmer did a soil test, recycled straw and recorded yield. Record that and tell me the score and where it came from." Note where they hesitate. Expected answer: 10 + 15 + 10 = 35 / 100.
+
+## Field officer accessibility check (ticket 7, about 10 minutes)
+
+The automated checks (`e2e/a11y.spec.ts`) cover WCAG rules, 44px targets and keyboard use. These need a person:
+
+| # | Check | Pass looks like |
+|---|---|---|
+| A1 | Real phone, outdoors in daylight | The officer can read every label and the total without shading the screen |
+| A2 | One thumb | Every checkbox row, Reset, Print summary, Sign out and EN / BM can be tapped first time |
+| A3 | Screen reader (TalkBack on Android or VoiceOver on iPhone) | Each activity is read with its points; the total and band are read after each tick; guidance is read with its category |
+| A4 | Zoom to 200% | Nothing is cut off and no sideways scrolling |
+| A5 | BM | Repeat A1 to A3 in Bahasa Melayu |
+
+Write down where the officer hesitates. Small fixes go in a pull request; bigger ones go into `docs/ARCHITECTURE.md` first (section 8 rule).

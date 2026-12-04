@@ -11,6 +11,6 @@ The plan lives in `docs/ARCHITECTURE.md`; each ticket implements one section of 
 | 5 | [Confirm activity points and bands with pilot team, then DEMO_DEFAULTS=false](https://github.com/aas2026/Reform-Urea-Subsidy-Sustainable-Paddy-Support/issues/5) | 4, 5.1, 11 | Needs the pilot team |
 | 6 | [Review Bahasa Melayu terms with supervisor or IADA officer](https://github.com/aas2026/Reform-Urea-Subsidy-Sustainable-Paddy-Support/issues/6) | 11 | Needs the reviewer |
 | 7 | [Phone and accessibility pass with a field officer](https://github.com/aas2026/Reform-Urea-Subsidy-Sustainable-Paddy-Support/issues/7) | 3, 9, 11 | Automated pass done; needs a field officer |
-| 8 | [README and demo script polish](https://github.com/aas2026/Reform-Urea-Subsidy-Sustainable-Paddy-Support/issues/8) | 9 | Last |
+| 8 | [README and demo script polish](https://github.com/aas2026/Reform-Urea-Subsidy-Sustainable-Paddy-Support/issues/8) | 9 | Done |
 
 Close the issue in the pull request that finishes it (`Closes #N`), and update the Status column in the same pull request.

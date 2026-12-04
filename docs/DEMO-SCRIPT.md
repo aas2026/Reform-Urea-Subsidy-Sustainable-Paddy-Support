@@ -7,7 +7,7 @@ The demo walks the slide's **Test → Recycle → Reward** pathway on one screen
 
 ## Before you present
 
-- Open https://my-paddy-field.vercel.app in a private window. If it shows a Vercel login instead of "Sign in", Deployment Protection is on: turn it off for production in the Vercel project settings, or reviewers won't get in.
+- Open https://my-paddy-field.vercel.app in a private window. It should open "Sign in" with no Vercel login (Deployment Protection covers previews only, since 4 December 2026). If a Vercel login appears, fix it in Project Settings > Deployment Protection before presenting.
 - On the presenting laptop, open the production URL and sign out so the demo starts at "Sign in".
 - On your phone, sign in and tick two or three activities, ready for step 13.
 - Set the language to EN. Close other tabs. Zoom the browser to 125% so the back row can read it.

@@ -96,8 +96,8 @@ a preview URL. Pages are served from Vercel's CDN; the sign-in check runs in Sin
 `vercel.json`). `DATABASE_URL` and `DATABASE_URL_UNPOOLED` are set as Sensitive environment variables
 in the Vercel project (`docs/ARCHITECTURE.md` 6.1).
 
-If reviewers see a Vercel login page instead of the app, Vercel Authentication (Deployment Protection)
-is on for the production URL. Turn it off for production, or share a link from the Vercel dashboard,
-before the presentation.
+Deployment Protection (Vercel Authentication) covers previews only: anyone can open production at
+https://my-paddy-field.vercel.app, while pull request previews need a Vercel login on the team. If
+reviewers ever see a Vercel login page on production, check Project Settings > Deployment Protection.
 
 All farmer, plot and season data is fictional.

@@ -74,7 +74,8 @@ test("on a small 360px phone nothing scrolls sideways and the app bar stays shor
     await page.getByRole("button", { name: lang }).click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     const bar = (await page.locator(".appbar").boundingBox())!;
-    expect(bar.height).toBeLessThanOrEqual(130); // at most two rows of 44px controls
+    // Two rows: the 44px controls, then one line of text (fonts differ by system, so allow some slack).
+    expect(bar.height).toBeLessThanOrEqual(110);
   }
 });
 

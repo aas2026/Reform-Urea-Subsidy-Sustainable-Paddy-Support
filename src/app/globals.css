@@ -82,7 +82,6 @@ h1 { margin: 4px 0 0; font-size: 1.6rem; }
 .points.earned { color: var(--accent); font-weight: 700; }
 @media (max-width: 480px) {
   .page { padding: 16px 12px 32px; }
-  .appbar { padding-block: 6px; }
   h1 { font-size: 1.35rem; }
   .total { width: 100%; }
   .grid { grid-template-columns: 1fr; }
@@ -115,6 +114,15 @@ h1 { margin: 4px 0 0; font-size: 1.6rem; }
   padding: 6px 14px; min-height: 44px; cursor: pointer; font-size: 0.9rem;
 }
 .appbar-button:focus-visible { outline: 3px solid #9fd8a2; outline-offset: 2px; }
+/* Two rows on phones: name, language and sign out on top; who is signed in below. */
+@media (max-width: 480px) {
+  .appbar {
+    display: grid; grid-template-columns: 1fr auto auto; align-items: center;
+    gap: 4px 8px; padding: 6px 12px;
+  }
+  .appbar-right { display: contents; }
+  .appbar-right > span { grid-column: 1 / -1; order: 1; font-size: 0.85rem; }
+}
 
 /* language switch */
 .lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }

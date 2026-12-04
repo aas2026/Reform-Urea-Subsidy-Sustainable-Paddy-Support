@@ -46,7 +46,7 @@ The app is **connected to a Neon Postgres database but does not use it yet**: no
 | Update the score immediately | React state holds the set of ticked IDs. Each render calls `score.ts` for every subtotal and the total |
 | Unchecking removes its points | The score is always recalculated from the current selection. Nothing is added or subtracted step by step |
 | Reset clears everything; reload starts at 0 | Reset empties the set. Nothing is saved, so a reload also returns 0/100 |
-| Readable on a phone | One-column layout below 480px; rows at least 44px tall; tested at phone size |
+| Readable on a phone | One-column layout below 480px; every control (rows, buttons, language switch) at least 44px; muted text about 7:1 contrast for outdoor reading; tested at phone size (section 9.1) |
 | *Added after the brief:* officers sign in | Demo sign-in with one fictional account; no database (section 6) |
 | *Added after the brief:* Bahasa Melayu | Every label in EN and BM; switch on sign-in and in the app bar; ticks stay when switching |
 | Show a rating band with the score | `ratingBand(total)` in `score.ts`, bands in `scorecard.ts`, shown under the total (section 5.1) |
@@ -207,9 +207,23 @@ Each of these would add a server, a database and personal data. Adding any of th
 | Lint, type check, unit tests, build | `npm run check` | Before every commit |
 | BRIEF.md acceptance checks in a real browser, laptop and phone | `npm run test:e2e` (Playwright) | Every pull request, in CI |
 | Review by a different AI model | Raw diff and brief, findings fixed or answered | Before merging |
+| Accessibility: WCAG 2.2 A/AA rules, 44px targets, keyboard only | `e2e/a11y.spec.ts` (axe-core and Playwright) | Every pull request, in CI |
 | Smoke test on the Vercel preview | `docs/SMOKE-TEST.md` | Before merging to `main` |
 
 **Release path:** branch → pull request → CI and preview → review and smoke test → merge to `main` → Vercel production. Merging to `main` is the production button.
+
+### 9.1 Phone and accessibility pass (ticket 7)
+
+The automated part ran on 4 December 2026. `e2e/a11y.spec.ts` runs on every pull request at laptop and phone size:
+
+- axe-core WCAG 2.0, 2.1 and 2.2 A/AA rules on sign-in (with and without the error), the score card (empty, every box ticked, "How the score works" open, BM) and the not-found page. No violations.
+- Every visible button, link, input, panel summary and activity row is at least 44 x 44px. Fixed in this pass: Reset, Print summary and Sign out were 36px tall, and the EN / BM switch was 34px.
+- Keyboard only: Tab reaches each activity in order with a visible focus outline, Space ticks and unticks, Enter works on Reset and the language switch; a failed sign-in moves focus to the error and the field is described by it.
+- Outdoor readability: grey (muted) text darkened from about 5.5:1 to about 7:1 contrast on the page background.
+
+Still needs a person (section 11): a field officer on a real phone, outdoors, and a screen reader listened to by ear (TalkBack or VoiceOver). The checklist is in `docs/SMOKE-TEST.md`.
+
+**Finding for a later ticket (not built, rule in section 8):** on a phone the total score is at the top of the page, so when an officer ticks an activity lower down they cannot see the total change without scrolling up. A small sticky total bar on phones would fix it. Open question in section 11.
 
 ## 10. Definition of done (every change)
 
@@ -226,7 +240,8 @@ Each of these would add a server, a database and personal data. Adding any of th
 
 - Confirm the activity points **and the rating band thresholds** with the pilot team, then set `DEMO_DEFAULTS = false`.
 - Check the Bahasa Melayu agricultural terms (including the band labels and guidance text) with the supervisor or an IADA officer.
-- Run the phone and accessibility pass with a field officer (keyboard, screen reader labels, contrast, 44px targets, outdoor readability).
+- Run the phone and accessibility pass with a field officer: the automated part is done (section 9.1); still to do on a real phone, outdoors, with a screen reader by ear.
+- Should phones get a sticky total bar, so the score stays in view while ticking lower activities? (finding from section 9.1)
 - What will the Neon database store first, and does that stay inside BRIEF.md's scope? (section 6.1)
 
 ## 12. Agreed tickets (build order)
@@ -241,5 +256,5 @@ Each ticket is a GitHub Issue (listed with links in `docs/TICKETS.md`), names th
 | 4 | Print/PDF summary via browser print | 7, 7.1 | Built 4 December 2026 at the project owner's request; no server code |
 | 5 | Confirm activity points and bands with the pilot team, then `DEMO_DEFAULTS = false` | 4, 5.1, 11 | Needs the pilot team's answer |
 | 6 | Bahasa Melayu terms reviewed by supervisor or IADA officer | 11 | Includes new band and guidance text |
-| 7 | Phone and accessibility pass with a field officer | 3, 9, 11 | Findings become fixes or new tickets (rule in section 8) |
+| 7 | Phone and accessibility pass with a field officer | 3, 9, 9.1, 11 | Automated pass and fixes done 4 December 2026; field-officer session still to do. Findings become fixes or new tickets (rule in section 8) |
 | 8 | README and demo script polish | 9, README, `docs/SMOKE-TEST.md` | Last, once the screens are final |

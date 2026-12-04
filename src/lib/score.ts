@@ -46,6 +46,9 @@ export function validateConfig(
     if (sum !== c.weight) {
       problems.push(`"${c.name.en}" activities add up to ${sum}, but its weight is ${c.weight}.`);
     }
+    if (c.guidance && (!c.guidance.en.trim() || !c.guidance.ms.trim())) {
+      problems.push(`"${c.name.en}" guidance needs both English and Bahasa Melayu text.`);
+    }
     for (const a of c.activities) {
       if (ids.has(a.id)) problems.push(`Duplicate activity id "${a.id}".`);
       ids.add(a.id);

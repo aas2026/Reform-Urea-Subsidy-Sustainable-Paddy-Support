@@ -24,6 +24,55 @@ describe("score card configuration", () => {
   });
 });
 
+describe("slide guidance (ARCHITECTURE.md section 4.1, not scored)", () => {
+  const byId = (id: string) => categories.find((c) => c.id === id)!;
+
+  it("soil health shows the pH 5.3 to 6.1 target in EN and BM", () => {
+    expect(byId("soil-health").guidance).toEqual({
+      en: "Target soil pH 5.3 to 6.1 (slide baseline for IADA Seberang Perak).",
+      ms: "Sasaran pH tanah 5.3 hingga 6.1 (garis asas slaid bagi IADA Seberang Perak).",
+    });
+  });
+
+  it("straw recycling shows the no open burning note in EN and BM", () => {
+    expect(byId("straw").guidance).toEqual({
+      en: "No open burning. Break down straw without burning.",
+      ms: "Jangan bakar jerami secara terbuka. Uraikan jerami tanpa membakar.",
+    });
+  });
+
+  it("only soil health and straw recycling carry guidance", () => {
+    expect(categories.filter((c) => c.guidance).map((c) => c.id)).toEqual(["soil-health", "straw"]);
+  });
+
+  it("guidance leaves the weights, activity points and 100/100 unchanged", () => {
+    expect(validateConfig(categories)).toEqual([]);
+    expect(maxScore(categories)).toBe(100);
+    expect(categories.map((c) => c.weight)).toEqual([25, 25, 20, 20, 10]);
+    expect(categories.map((c) => c.activities.length)).toEqual([2, 2, 2, 2, 2]);
+    expect(totalScore(categories, new Set(allIds))).toBe(100);
+    const stripped: Category[] = categories.map((c) => ({ ...c, guidance: undefined }));
+    for (const sel of [new Set<string>(), new Set(["soil-test", "straw-recycle"]), new Set(allIds)]) {
+      expect(totalScore(categories, sel)).toBe(totalScore(stripped, sel));
+    }
+  });
+
+  it("flags guidance that is missing its Bahasa Melayu or English text", () => {
+    const broken: Category[] = categories.map((c) =>
+      c.id === "straw" ? { ...c, guidance: { en: "No open burning.", ms: " " } } : c,
+    );
+    expect(validateConfig(broken)).toEqual([
+      '"Straw recycling" guidance needs both English and Bahasa Melayu text.',
+    ]);
+    const noEnglish: Category[] = categories.map((c) =>
+      c.id === "soil-health" ? { ...c, guidance: { en: "", ms: "Sasaran pH" } } : c,
+    );
+    expect(validateConfig(noEnglish)).toEqual([
+      '"Soil health" guidance needs both English and Bahasa Melayu text.',
+    ]);
+  });
+});
+
 describe("BRIEF.md acceptance checks", () => {
   const soil = categories.find((c) => c.id === "soil-health")!;
   it("checking only the soil test gives soil health 10/25 and 10/100 overall", () => {

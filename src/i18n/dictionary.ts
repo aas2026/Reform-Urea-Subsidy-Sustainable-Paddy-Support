@@ -60,6 +60,8 @@ const en = {
   errorTitle: "Something went wrong",
   errorText: "The score card could not load. Your selections were not saved anywhere.",
   tryAgain: "Try again",
+  // category guidance from the slide (not scored)
+  guidanceLabel: "Guidance (not scored)",
 };
 
 export type Key = keyof typeof en;
@@ -108,6 +110,7 @@ const ms: Record<Key, string> = {
   errorTitle: "Berlaku ralat",
   errorText: "Kad skor tidak dapat dimuatkan. Pilihan anda tidak disimpan di mana-mana.",
   tryAgain: "Cuba lagi",
+  guidanceLabel: "Panduan (tiada markah)",
 };
 
 export const dictionary: Record<Lang, Record<Key, string>> = { en, ms };

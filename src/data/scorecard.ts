@@ -28,6 +28,12 @@ export type Category = {
   name: Bilingual;
   weight: number;
   activities: Activity[];
+  /**
+   * Field guidance from the capstone slide (ARCHITECTURE.md section 4.1).
+   * Shown under the category heading as text only: no checkbox, no points,
+   * and never part of the score.
+   */
+  guidance?: Bilingual;
 };
 
 export type BandId = "strong" | "good" | "developing" | "starting";
@@ -68,6 +74,10 @@ export const categories: Category[] = [
     id: "soil-health",
     name: { en: "Soil health", ms: "Kesihatan tanah" },
     weight: 25,
+    guidance: {
+      en: "Target soil pH 5.3 to 6.1 (slide baseline for IADA Seberang Perak).",
+      ms: "Sasaran pH tanah 5.3 hingga 6.1 (garis asas slaid bagi IADA Seberang Perak).",
+    },
     activities: [
       {
         id: "soil-test",
@@ -114,6 +124,10 @@ export const categories: Category[] = [
     id: "straw",
     name: { en: "Straw recycling", ms: "Kitar semula jerami" },
     weight: 20,
+    guidance: {
+      en: "No open burning. Break down straw without burning.",
+      ms: "Jangan bakar jerami secara terbuka. Uraikan jerami tanpa membakar.",
+    },
     activities: [
       {
         id: "straw-recycle",

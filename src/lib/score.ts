@@ -1,4 +1,4 @@
-import { ratingBands, type BandId, type Category, type RatingBand } from "@/data/scorecard";
+import { ratingBands, type Activity, type BandId, type Category, type RatingBand } from "@/data/scorecard";
 
 export type Checked = ReadonlySet<string>;
 
@@ -7,6 +7,11 @@ export function categorySubtotal(category: Category, checked: Checked): number {
     (sum, a) => (checked.has(a.id) ? sum + a.points : sum),
     0,
   );
+}
+
+/** The activities in a category that are ticked, in config order (for the print summary). */
+export function tickedActivities(category: Category, checked: Checked): Activity[] {
+  return category.activities.filter((a) => checked.has(a.id));
 }
 
 export function totalScore(categories: Category[], checked: Checked): number {

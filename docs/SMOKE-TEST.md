@@ -11,6 +11,7 @@ Run this on every Vercel preview before merging to `main`, and a shorter pass (c
 | 3 | The main job | Tick every activity: each category at its maximum, total 100 / 100 |
 | 4 | Undo | Untick one activity: its points leave the subtotal and the total at once |
 | 5 | Reset and reload | Reset returns 0 / 100; tick something, reload, and it is back to 0 / 100 |
+| 5a | Print summary | Tick a few activities and press "Print summary": the print preview shows one A4 page with the farmer, ticked activities, subtotals, total, band and demo note, and no buttons. "Save as PDF" works. Cancel returns to the card with your ticks |
 | 6 | Not-found page | `/no-such-page` shows "Page not found" with a link back, no code on screen |
 | 6a | Sign out | Sign out returns to "Sign in"; opening the URL again stays on "Sign in" |
 | 7 | No errors | Browser console (Cmd+Option+I or Ctrl+Shift+I) shows no red errors |

@@ -81,6 +81,19 @@ const en = {
   tryAgain: "Try again",
   // category guidance from the slide (not scored)
   guidanceLabel: "Guidance (not scored)",
+  // print summary (browser print, ARCHITECTURE.md section 7)
+  printButton: "Print summary",
+  printHint: "To keep a PDF, choose \"Save as PDF\" in the print window.",
+  printUnavailable: "Printing is not available in this browser. Open the page in Chrome, Edge or Safari to print or save a PDF.",
+  printTitle: "Score card summary",
+  printCategory: "Category",
+  printTicked: "Ticked activities",
+  printSubtotal: "Subtotal",
+  printNoneTicked: "None ticked",
+  printTotal: "Total",
+  printedBy: "Printed by",
+  printedOn: "on",
+  printFoot: "Fictional sample data. Nothing on this page was saved or sent.",
 };
 
 export type Key = keyof typeof en;
@@ -147,6 +160,18 @@ const ms: Record<Key, string> = {
   errorText: "Kad skor tidak dapat dimuatkan. Pilihan anda tidak disimpan di mana-mana.",
   tryAgain: "Cuba lagi",
   guidanceLabel: "Panduan (tiada markah)",
+  printButton: "Cetak ringkasan",
+  printHint: "Untuk menyimpan PDF, pilih \"Simpan sebagai PDF\" dalam tetingkap cetak.",
+  printUnavailable: "Pencetakan tidak tersedia dalam pelayar ini. Buka halaman ini dalam Chrome, Edge atau Safari untuk mencetak atau menyimpan PDF.",
+  printTitle: "Ringkasan kad skor",
+  printCategory: "Kategori",
+  printTicked: "Aktiviti yang ditandakan",
+  printSubtotal: "Subjumlah",
+  printNoneTicked: "Tiada yang ditandakan",
+  printTotal: "Jumlah",
+  printedBy: "Dicetak oleh",
+  printedOn: "pada",
+  printFoot: "Data contoh rekaan. Tiada apa-apa pada halaman ini disimpan atau dihantar.",
 };
 
 export const dictionary: Record<Lang, Record<Key, string>> = { en, ms };

@@ -94,6 +94,17 @@ const en = {
   printedBy: "Printed by",
   printedOn: "on",
   printFoot: "Fictional sample data. Nothing on this page was saved or sent.",
+  // redesign: hero, breakdown infographic, Test → Recycle → Reward (ARCHITECTURE.md section 7.2)
+  heroSub: "Tick each practice completed this season and watch the field grow.",
+  breakdownTitle: "Score breakdown",
+  breakdownLead: "Each block is one category, sized by its weight. It fills as points are earned.",
+  pathLabel: "Test, Recycle, Reward",
+  pathTest: "Test:",
+  pathTestText: "a soil test and pH guide the fertiliser rate.",
+  pathRecycle: "Recycle:",
+  pathRecycleText: "straw is broken down, never burned.",
+  pathReward: "Reward:",
+  pathRewardText: "practice is shown as a clear score out of {max}.",
 };
 
 export type Key = keyof typeof en;
@@ -172,6 +183,16 @@ const ms: Record<Key, string> = {
   printedBy: "Dicetak oleh",
   printedOn: "pada",
   printFoot: "Data contoh rekaan. Tiada apa-apa pada halaman ini disimpan atau dihantar.",
+  heroSub: "Tandakan setiap amalan yang selesai musim ini dan lihat sawah membesar.",
+  breakdownTitle: "Pecahan skor",
+  breakdownLead: "Setiap blok ialah satu kategori, mengikut saiz wajarannya. Ia terisi apabila mata diperoleh.",
+  pathLabel: "Uji, Kitar Semula, Ganjaran",
+  pathTest: "Uji:",
+  pathTestText: "ujian tanah dan pH memandu kadar baja.",
+  pathRecycle: "Kitar semula:",
+  pathRecycleText: "jerami diuraikan, tidak dibakar.",
+  pathReward: "Ganjaran:",
+  pathRewardText: "amalan ditunjukkan sebagai skor yang jelas daripada {max}.",
 };
 
 export const dictionary: Record<Lang, Record<Key, string>> = { en, ms };

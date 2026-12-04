@@ -15,6 +15,7 @@ Browser (field officer, laptop or phone)
   /sign-in         SignInForm: demo officer email or staff ID + password
   /                AppBar (who is signed in, EN/BM switch, sign out) + ScoreCard
     ScoreCard      client component; keeps the ticked activity IDs in memory
+                   PaddyScene, score gauge, ScoreBreakdown and category rings (section 7.2)
       reads        src/data/scorecard.ts   typed config: sample case, 5 categories, 10 activities (EN + BM)
       calls        src/lib/score.ts        pure functions: subtotal, total, validate
   /anything-else   friendly "Page not found"
@@ -182,6 +183,7 @@ Rules:
 | Rating band labels describe practice, not eligibility | The MVP decides nothing official (section 8) | Reads less "final" than the slide's "Eligible for incentive" |
 | Slide guidance (pH, no burning) as text, not scored activities | Keeps the agreed 100-point weights unchanged | Burning is not rewarded or penalised in the demo score |
 | Print/PDF summary through the browser's print (`@media print` stylesheet, `window.print()`) | No server code, no PDF library, nothing stored | Layout depends on the browser (section 7.1) |
+| Paddy scene, gauge, rings and breakdown drawn in inline SVG and CSS, no 3D or animation library (section 7.2) | Original artwork, no image downloads, light on phones; still pre-rendered and client-side | Simple flat-shaded "3D" (layers, depth, tilt), not a true 3D model |
 
 ### 7.1 Print summary
 
@@ -191,6 +193,17 @@ Rules:
 - The `@media print` rules in `globals.css` print only the summary, on one A4 page. If a browser never fires `beforeprint`, the `:has()` rule falls back to printing the score card as it is on screen, without its buttons. On screen the summary is always hidden, even if a browser misses `afterprint`.
 - If the browser has no print window (some in-app browsers), the hint turns into an alert that says to open the page in Chrome, Edge or Safari.
 - Nothing is stored or sent. Tests: `src/lib/score.test.ts` (`tickedActivities`) and `e2e/print.spec.ts` (content, language, one A4 page, no network request, no print window).
+
+### 7.2 Visual design: paddy field scene and infographics
+
+Added 4 December 2026 at the project owner's request ("more 3D, interactive, friendlier, with infographics and a paddy field view"). It changes only how the score is shown; `score.ts` and `scorecard.ts` are untouched.
+
+- **Hero paddy scene** (`src/components/PaddyScene.tsx`): three SVG layers (hills and sun, terraces and water, near paddy). The near stalks grow from seedlings to tall golden rice as `total / max` rises. Layers move at different speeds when the page scrolls, and with the mouse on laptops, for a sense of depth. The scene is decorative (`aria-hidden`) and says nothing the numbers do not.
+- **Score gauge**: the total sits beside a ring that fills to `total / max`, with the practice band and its "not an eligibility decision" note. The ring is decorative; the live region still announces the number and band as text.
+- **Score breakdown** (`src/components/ScoreBreakdown.tsx`): one block per category, sized by weight and filled by its `categorySubtotal`, with a text legend carrying the same numbers. Under it, the slide's **Test → Recycle → Reward** pathway in three steps.
+- **Category cards**: an icon and colour per category (`src/components/CategoryIcon.tsx`, `data-category` in `globals.css`), a ring that fills with the subtotal, and activity rows as large tiles; ticking one fills the box with a sprout. On laptops the cards tilt slightly under the mouse (`src/components/useTilt.ts`).
+- **Rules kept**: all artwork is original SVG and CSS (no images, fonts or libraries added). Colours are fills only; text stays dark on light or white on green. Every control is still at least 44px. With "reduce motion" set, sway, drift, parallax, tilt and fill animations are all off; parallax and tilt are also off on touch screens. Percentages for rings and bars are display only, from `score.ts` results.
+- Tests: the existing acceptance, a11y (axe, 44px, keyboard, 360px phone), band, guidance, how, language and print browser tests all pass unchanged.
 
 ## 8. Out of scope (from BRIEF.md)
 

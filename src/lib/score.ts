@@ -27,6 +27,17 @@ export function ratingBand(total: number, bands: RatingBand[] = ratingBands): Ba
   return band.id;
 }
 
+export type BandRange = { id: BandId; min: number; max: number };
+
+/**
+ * The inclusive score range of each band, highest first, for showing the
+ * band table to reviewers. Each band runs from its `min` to one below the
+ * next band's `min`; the top band runs to `top` (the maximum score).
+ */
+export function bandRanges(top: number, bands: RatingBand[] = ratingBands): BandRange[] {
+  return bands.map((b, i) => ({ id: b.id, min: b.min, max: i === 0 ? top : bands[i - 1].min - 1 }));
+}
+
 /** Returns a list of problems with the configuration (empty when valid). */
 export function validateConfig(
   categories: Category[],

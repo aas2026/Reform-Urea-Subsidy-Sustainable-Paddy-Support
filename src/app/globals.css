@@ -82,6 +82,7 @@ h1 { margin: 4px 0 0; font-size: 1.6rem; }
 .points.earned { color: var(--accent); font-weight: 700; }
 @media (max-width: 480px) {
   .page { padding: 16px 12px 32px; }
+  .appbar { padding-block: 6px; }
   h1 { font-size: 1.35rem; }
   .total { width: 100%; }
   .grid { grid-template-columns: 1fr; }
@@ -95,13 +96,13 @@ h1 { margin: 4px 0 0; font-size: 1.6rem; }
   border-radius: 8px; padding: 8px 20px; min-height: 44px; font-size: 1rem; cursor: pointer;
 }
 .reset:hover { background: var(--ink); color: #fff; }
-.reset:focus-visible, .card input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.reset:focus-visible, .card input:focus-visible, .message-page .reset:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
 .message-page { text-align: center; padding-top: 80px; }
-.message-page .reset { display: inline-block; text-decoration: none; margin-top: 8px; }
+.message-page .reset { display: inline-flex; align-items: center; text-decoration: none; margin-top: 8px; }
 
 /* app bar */
 .appbar {
@@ -126,6 +127,7 @@ h1 { margin: 4px 0 0; font-size: 1.6rem; }
 .lang-dark { border-color: #fff; }
 .lang-dark button { background: transparent; color: #fff; }
 .lang-dark button[aria-pressed="true"] { background: #fff; color: var(--ink); }
+.lang-dark button:focus-visible { outline-color: #9fd8a2; }
 
 /* sign in */
 .auth {
@@ -138,7 +140,7 @@ h1 { margin: 4px 0 0; font-size: 1.6rem; }
 .field { display: block; margin-bottom: 14px; }
 .field span { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
 .field input {
-  width: 100%; padding: 12px; min-height: 46px; font-size: 16px; border: 1px solid #b9c4b5;
+  width: 100%; padding: 12px; min-height: 46px; font-size: 16px; border: 1px solid #6f7f72;
   border-radius: 8px; background: #fff; color: var(--ink);
 }
 .field input[aria-invalid="true"] { border-color: #b3261e; }

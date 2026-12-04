@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { categories, ratingBands, type BandId, type Category } from "@/data/scorecard";
 import { bandLabelKey, dictionary, LANGS } from "@/i18n/dictionary";
-import { categorySubtotal, maxScore, ratingBand, totalScore, validateConfig } from "./score";
+import { categorySubtotal, maxScore, ratingBand, tickedActivities, totalScore, validateConfig } from "./score";
 
 const allIds = categories.flatMap((c) => c.activities.map((a) => a.id));
 
@@ -260,6 +260,28 @@ describe("rating band (ARCHITECTURE.md 5.1)", () => {
       for (const lang of LANGS) {
         expect(dictionary[lang][bandLabelKey[band.id]]).not.toMatch(banned);
       }
+    }
+  });
+});
+
+describe("tickedActivities (print summary, ARCHITECTURE.md section 7)", () => {
+  const soil = categories.find((c) => c.id === "soil-health")!;
+
+  it("returns nothing when no box is ticked", () => {
+    expect(tickedActivities(soil, new Set())).toEqual([]);
+  });
+  it("returns only the ticked activities, in config order", () => {
+    const ids = tickedActivities(soil, new Set(["soil-results", "soil-test"])).map((a) => a.id);
+    expect(ids).toEqual(["soil-test", "soil-results"]);
+  });
+  it("ignores IDs from other categories and unknown IDs", () => {
+    expect(tickedActivities(soil, new Set(["straw-recycle", "no-such-id"]))).toEqual([]);
+  });
+  it("the ticked activities' points add up to the category subtotal", () => {
+    const checked = new Set(allIds.filter((_, i) => i % 2 === 0));
+    for (const c of categories) {
+      const sum = tickedActivities(c, checked).reduce((s, a) => s + a.points, 0);
+      expect(sum).toBe(categorySubtotal(c, checked));
     }
   });
 });

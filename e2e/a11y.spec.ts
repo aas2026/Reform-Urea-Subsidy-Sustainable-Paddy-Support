@@ -45,12 +45,15 @@ test("not-found page passes WCAG A/AA checks", async ({ page }) => {
   await expectNoAxeViolations(page);
 });
 
-for (const path of ["/sign-in", "/"]) {
+for (const path of ["/sign-in", "/", "/no-such-page"]) {
   test(`every control on ${path} is at least 44px tall and wide`, async ({ page, baseURL }) => {
-    await signIn(page, baseURL!);
-    if (path === "/sign-in") await page.context().clearCookies();
+    if (path !== "/sign-in") await signIn(page, baseURL!);
     await page.goto(path);
-    const controls = page.locator("button, a[href], input:not([type=checkbox]), summary, .card label");
+    await page.evaluate(() => document.fonts.ready);
+    // Checkboxes are measured by their whole row (the label is the tap target).
+    const controls = page.locator(
+      ":is(button, a[href], input, select, textarea, summary, [role=button], [tabindex]:not([tabindex='-1'])):not([type=checkbox]), .card label",
+    );
     const small: string[] = [];
     for (const el of await controls.all()) {
       if (!(await el.isVisible())) continue;
@@ -63,6 +66,45 @@ for (const path of ["/sign-in", "/"]) {
   });
 }
 
+test("on a small 360px phone nothing scrolls sideways and the app bar stays short", async ({ page, baseURL }) => {
+  await signIn(page, baseURL!);
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto("/");
+  for (const lang of ["EN, English", "BM, Bahasa Melayu"]) {
+    await page.getByRole("button", { name: lang }).click();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    const bar = (await page.locator(".appbar").boundingBox())!;
+    expect(bar.height).toBeLessThanOrEqual(130); // at most two rows of 44px controls
+  }
+});
+
+test("every kind of control shows a clear focus outline", async ({ page, baseURL }) => {
+  await signIn(page, baseURL!);
+  await page.goto("/");
+  const targets = [
+    page.getByRole("button", { name: "BM, Bahasa Melayu" }),
+    page.getByRole("button", { name: "Sign out" }),
+    page.locator(".how summary"),
+    page.getByLabel("Complete a soil test"),
+    page.getByRole("button", { name: "Reset" }),
+    page.getByRole("button", { name: "Print summary" }),
+  ];
+  // Tab forward through the page (targets are in page order) so :focus-visible applies.
+  for (const target of targets) {
+    let guard = 0;
+    while (!(await target.evaluate((el) => el === document.activeElement))) {
+      await page.keyboard.press("Tab");
+      if (++guard > 40) throw new Error("Tab never reached a control");
+    }
+    const style = await target.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { style: s.outlineStyle, width: parseFloat(s.outlineWidth) };
+    });
+    expect(style.style).toBe("solid");
+    expect(style.width).toBeGreaterThanOrEqual(2);
+  }
+});
+
 test("keyboard only: tick, untick, open the panel, reset and switch language", async ({ page, baseURL }) => {
   await signIn(page, baseURL!);
   await page.goto("/");
@@ -74,9 +116,6 @@ test("keyboard only: tick, untick, open the panel, reset and switch language", a
     await page.keyboard.press("Tab");
     if (++guard > 20) throw new Error("Tab never reached the first activity");
   }
-  // The focused control shows a visible outline.
-  const outline = await page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle);
-  expect(outline).not.toBe("none");
   await page.keyboard.press("Space");
   await expect(total).toHaveText("10 / 100");
   await page.keyboard.press("Tab");
@@ -86,19 +125,27 @@ test("keyboard only: tick, untick, open the panel, reset and switch language", a
   await page.keyboard.press("Space");
   await expect(total).toHaveText("15 / 100");
 
-  // Every other control is reachable with Tab, in page order, ending at Print summary.
+  // From the first activity, Tab visits the other nine in page order, then Reset, then Print summary.
   const reached: string[] = [];
   for (let i = 0; i < 40; i++) {
     await page.keyboard.press("Tab");
     const name = await page.evaluate(() => {
       const el = document.activeElement as HTMLElement;
-      return el.tagName === "INPUT" ? "checkbox" : el.textContent?.trim() ?? "";
+      return el.tagName === "INPUT" ? `checkbox:${el.closest("label")?.textContent}` : el.textContent?.trim() ?? "";
     });
     reached.push(name);
     if (name === "Print summary") break;
   }
-  expect(reached.filter((n) => n === "checkbox")).toHaveLength(9);
-  expect(reached).toEqual(expect.arrayContaining(["Reset", "Print summary"]));
+  const order = await page.locator(".card label").allTextContents();
+  expect(reached).toEqual([...order.slice(1).map((t) => `checkbox:${t}`), "Reset", "Print summary"]);
+
+  // The "How the score works" panel opens and closes with Enter.
+  const summary = page.locator(".how summary");
+  await summary.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("details.how")).toHaveAttribute("open", "");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("details.how")).not.toHaveAttribute("open", "");
 
   // Enter on Reset clears everything.
   await page.getByRole("button", { name: "Reset" }).focus();

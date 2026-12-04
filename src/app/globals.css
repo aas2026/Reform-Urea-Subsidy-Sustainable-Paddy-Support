@@ -184,3 +184,36 @@ h1 { margin: 4px 0 0; font-size: 1.6rem; }
 .how tbody .how-subtotal th, .how-subtotal td { font-weight: 700; background: var(--accent-soft); }
 .how tfoot th, .how tfoot td { font-weight: 700; border-bottom: 0; border-top: 2px solid var(--ink); }
 .how-note { margin: 16px 0 0; padding: 8px 12px; background: var(--warn); border-radius: 8px; }
+
+/* print summary (ARCHITECTURE.md section 7): only on the page while printing, and then the only thing printed */
+.footer-actions { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.print-action { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+.print-hint { margin: 0; max-width: 22rem; }
+@media print {
+  @page { size: A4; margin: 15mm; }
+  body { background: #fff; color: #000; font-size: 11pt; }
+  /* :has() keeps the on-screen card printable if a browser never adds the summary. */
+  body:has(.print-summary) .appbar,
+  .page:has(.print-summary) > *:not(.print-summary) { display: none !important; }
+  .appbar-right, .footer-actions { display: none; }
+  .page { max-width: none; padding: 0; }
+  .print-summary h2 { font-size: 16pt; margin: 0 0 8pt; }
+  .print-case {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4pt 12pt; margin: 0 0 10pt;
+  }
+  .print-case dt { font-size: 9pt; color: #444; }
+  .print-case dd { margin: 0; font-weight: 600; }
+  .print-table { width: 100%; border-collapse: collapse; margin-bottom: 10pt; }
+  .print-table th, .print-table td {
+    border: 1px solid #999; padding: 4pt 6pt; text-align: left; vertical-align: top;
+  }
+  .print-table thead th { background: #eee; }
+  .print-table ul { margin: 0; padding-left: 14pt; }
+  .print-table .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .print-table tfoot th, .print-table tfoot td { font-weight: 700; font-size: 13pt; }
+  .print-none { color: #555; font-style: italic; }
+  .print-band, .print-note, .print-foot { margin: 0 0 6pt; }
+  .print-note { border: 1px solid #999; padding: 4pt 6pt; }
+  .print-foot { font-size: 9pt; color: #444; }
+  .print-summary, .print-table tr { break-inside: avoid; }
+}

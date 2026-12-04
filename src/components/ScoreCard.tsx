@@ -7,6 +7,8 @@ import { bandLabelKey } from "@/i18n/dictionary";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import AppBar from "./AppBar";
 import HowScoreWorks from "./HowScoreWorks";
+import PrintButton from "./PrintButton";
+import PrintSummary from "./PrintSummary";
 
 export default function ScoreCard() {
   const { t, pick } = useLanguage();
@@ -117,11 +119,16 @@ export default function ScoreCard() {
       </section>
 
       <footer className="footer">
-        <button type="button" className="reset" onClick={() => setChecked(new Set())}>
-          {t("reset")}
-        </button>
+        <div className="footer-actions">
+          <button type="button" className="reset" onClick={() => setChecked(new Set())}>
+            {t("reset")}
+          </button>
+          <PrintButton />
+        </div>
         <p>{t("footer")}</p>
       </footer>
+
+      <PrintSummary checked={checked} total={total} max={max} band={band} />
     </main>
     </>
   );

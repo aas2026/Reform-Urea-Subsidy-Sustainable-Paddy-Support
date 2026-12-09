@@ -144,6 +144,7 @@ The numbers in the panel are **generated from the config**, not typed into the t
 | Page, checklist, scoring | Visitor's browser | Ticked IDs, in memory only; language choice in localStorage |
 | Sign-in check and redirects | Vercel server, Singapore (`sin1`) | Nothing stored; reads and sets one cookie |
 | Hosting | Vercel CDN (static files) | Built HTML, CSS, JS |
+| AI first reading of photos | Anthropic API (Claude Opus 5.5), called from the `sin1` server | Nothing kept by the app beyond the reading; needs `ANTHROPIC_API_KEY` (section 13.4) |
 | Code and checks | GitHub and GitHub Actions | Source, tests, history |
 | Database | Neon Postgres (project icy-truth-07153652) | Nothing yet; connection only (section 6.1) |
 
@@ -264,6 +265,7 @@ Each ticket is a GitHub Issue (listed with links in `docs/TICKETS.md`), names th
 | 8 | README and demo script polish | 9, README, `docs/SMOKE-TEST.md`, `docs/DEMO-SCRIPT.md` | Done 4 December 2026; `src/lib/demo-script.test.ts` replays the script's scores through `score.ts` |
 | 9 | Crop record and yield comparison (prototype phase 1) | 13 | Built 9 December 2026 at the project owner's request; fictional plot only |
 | 10 | Soil test, fertiliser rate and liming advice (prototype phase 2) | 13.3 | Built 9 December 2026 with **placeholder** rates; needs the MARDI/DOA tables |
+| 11 | Plant and root photo reading with officer IPM advice (prototype phase 3) | 13.4 | Built 9 December 2026; owner chose AI reading and will add the API key |
 
 ## 13. Soil health and crop tracking prototype
 
@@ -273,7 +275,7 @@ Approved by the project owner on 9 December 2026 as a **prototype only**. Plan: 
 |---|---|---|
 | 1 | Crop record (sowing date, variety, expected harvest) and yield up or down against the previous season | Built (this section) |
 | 2 | Soil test entry, fertiliser rate and liming (pengapuran) advice, rates flagged until MARDI/DOA tables are confirmed | Built with placeholder rates (13.3) |
-| 3 | Plant and root photo reading by an AI model, confirmed by the officer with IPM advice | Planned; needs an Anthropic API key and spend cap |
+| 3 | Plant and root photo reading by an AI model, confirmed by the officer with IPM advice | Built (13.4); AI reading switches on when `ANTHROPIC_API_KEY` is set |
 
 ### 13.1 Crop record (phase 1)
 
@@ -314,3 +316,17 @@ From the latest test, `soilAdvice()` in `src/lib/soil.ts` works out:
 **Every rate is a placeholder** (`src/data/soil.ts`, `SOIL_RATES_DRAFT = true`). The page shows a "Draft rates, do not use in the field" note until the values are replaced from the MARDI/DOA tables. Split by growth stage is not built yet.
 
 Storage: `src/lib/soilStore.ts`, Neon table `soil_tests` (created on first use) or in memory, same rules as section 13.2.
+
+### 13.4 Plant and root photos with officer IPM advice (phase 3)
+
+Page `/photos` ("Plant photos" tab).
+
+1. **New case:** 1 to 4 photos (whole plant, leaf close-up, roots, field), growth stage, optional note. The browser shrinks each photo to 1280 px JPEG before sending (Server Action body limit 4 MB in `next.config.ts`). Days after sowing come from the latest crop record (section 13.1).
+2. **AI first reading** (`src/lib/photoAi.ts`): Claude Opus 5.5 (`PHOTO_MODEL` in `src/data/photo.ts`) returns JSON in a fixed schema: photo quality, summary, up to 4 likely problems (nutrient, pest, disease, water or soil, other) with likelihood and signs, and field checks, each in EN and BM. `parseReading()` rejects anything outside the schema. The system prompt forbids naming any pesticide product, active ingredient or dose; the farmer's note is passed as quoted data. Server-side refusal fallbacks are on (`fallbacks: "default"`). The page labels it "First reading (AI, not a diagnosis)".
+3. **Officer review:** the officer writes the confirmed problem and the IPM advice (monitoring, cultural, biological, then chemical only above the threshold). The case shows "Reviewed by officer".
+
+Without `ANTHROPIC_API_KEY` (CI, or before the key is added) cases are still saved, the page says the AI reading is off, and the officer writes the reading by hand.
+
+**Key and cost:** create the key in the Anthropic Console with a monthly spend limit (e.g. US$20) and add it in Vercel as `ANTHROPIC_API_KEY` (Sensitive) for Preview and Production. A 4-photo case costs roughly US$0.03 at Opus 5.5 list prices ($4 / $20 per million input / output tokens).
+
+Storage: `src/lib/photoStore.ts`, Neon table `photo_cases` (photos as base64 in `jsonb`, fine for a prototype; move to Vercel Blob before real use) or in memory. Only the fictional demo plot is stored, and the form asks for no people in photos.

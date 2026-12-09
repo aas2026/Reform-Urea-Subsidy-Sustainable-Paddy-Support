@@ -14,5 +14,6 @@ The plan lives in `docs/ARCHITECTURE.md`; each ticket implements one section of 
 | 8 | [README and demo script polish](https://github.com/aas2026/Reform-Urea-Subsidy-Sustainable-Paddy-Support/issues/8) | 9 | Done |
 | 9 | Crop record and yield comparison (prototype phase 1) | 13 | In review |
 | 10 | Soil test, fertiliser rate and liming advice (prototype phase 2) | 13.3 | In review; placeholder rates |
+| 11 | Plant and root photo reading with officer IPM advice (prototype phase 3) | 13.4 | In review; needs `ANTHROPIC_API_KEY` |
 
 Close the issue in the pull request that finishes it (`Closes #N`), and update the Status column in the same pull request.

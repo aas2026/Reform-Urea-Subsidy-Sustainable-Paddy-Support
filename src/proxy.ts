@@ -1,12 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isSignedIn, SESSION_COOKIE } from "@/lib/auth";
 
-// Signed out: the score card sends you to sign in. Signed in: sign-in sends you to the score card.
+/** Pages that need the demo officer to be signed in. */
+export const PROTECTED_PATHS = ["/", "/crop"];
+
+// Signed out: the app's pages send you to sign in. Signed in: sign-in sends you to the score card.
 export function proxy(request: NextRequest) {
   const signedIn = isSignedIn(request.cookies.get(SESSION_COOKIE)?.value);
   const { pathname } = request.nextUrl;
 
-  if (pathname === "/" && !signedIn) {
+  if (PROTECTED_PATHS.includes(pathname) && !signedIn) {
     return NextResponse.redirect(new URL("/sign-in", request.url));
   }
   if (pathname === "/sign-in" && signedIn) {
@@ -19,5 +22,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/sign-in"],
+  matcher: ["/", "/crop", "/sign-in"],
 };

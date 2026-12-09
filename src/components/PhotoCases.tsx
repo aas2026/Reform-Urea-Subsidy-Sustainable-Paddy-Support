@@ -6,6 +6,7 @@ import { growthStages, MAX_PHOTOS, NOTE_MAX, problemCategories, RESIZE_TO_PX, RE
 import type { PhotoCase } from "@/lib/photo";
 import { fill, type Key } from "@/i18n/dictionary";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import PageHero from "./PageHero";
 
 const likelihoodKey: Record<string, Key> = { low: "soilClassLow", medium: "soilClassMedium", high: "soilClassHigh" };
 
@@ -165,8 +166,7 @@ export default function PhotoCases({
 
   return (
     <main className="page crop">
-      <h1>{t("photoTitle")}</h1>
-      <p className="crop-intro">{t("photoIntro")}</p>
+      <PageHero title={t("photoTitle")} intro={t("photoIntro")} icon="photos" />
       {!aiEnabled && <p className="notice" role="note" data-testid="ai-off">{t("photoNoAi")}</p>}
       {!persistent && <p className="notice" role="note">{t("cropMemoryNotice")}</p>}
 

@@ -23,6 +23,8 @@ export default function ScoreCard() {
   const band = ratingBand(total);
   const grid = useRef<HTMLElement>(null);
   useTilt(grid, ".card");
+  const hero = useRef<HTMLElement>(null);
+  useTilt(hero, ".total", 10);
 
   function toggle(id: string) {
     setChecked((prev) => {
@@ -37,7 +39,7 @@ export default function ScoreCard() {
     <>
     <AppBar />
     <main className="page">
-      <header className="hero">
+      <header className="hero" ref={hero}>
         <PaddyScene growth={total / max} />
         <div className="hero-inner">
           <div className="hero-text">

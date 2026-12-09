@@ -11,9 +11,11 @@ import {
   YIELD_MAX,
   YIELD_MIN,
 } from "@/data/crop";
-import { expectedHarvestDate, yieldChange, type FieldError, type Season } from "@/lib/crop";
+import { expectedHarvestDate, sortSeasons, yieldChange, type FieldError, type Season } from "@/lib/crop";
 import { fill, type Key } from "@/i18n/dictionary";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import PageHero from "./PageHero";
+import { YieldChart } from "./Infographics";
 
 const initial: SaveSeasonState = { status: "idle", errors: [] };
 
@@ -60,13 +62,14 @@ export default function CropRecord({
   const selectedDays = varieties.find((v) => v.id === variety)?.days;
 
   const change = seasons ? yieldChange(seasons) : null;
+  // Last six harvested seasons, oldest first, for the chart (display only).
+  const harvested = seasons ? sortSeasons(seasons).filter((s) => s.yieldTHa !== null).slice(-6) : [];
   const years = Array.from({ length: YEAR_MAX - YEAR_MIN + 1 }, (_, i) => YEAR_MAX - i);
   const has = (e: FieldError) => state.errors.includes(e);
 
   return (
     <main className="page crop">
-      <h1>{t("cropTitle")}</h1>
-      <p className="crop-intro">{t("cropIntro")}</p>
+      <PageHero title={t("cropTitle")} intro={t("cropIntro")} icon="crop" />
 
       {!persistent && (
         <p className="notice" role="note" data-testid="memory-notice">
@@ -95,6 +98,16 @@ export default function CropRecord({
           </div>
         ) : (
           <p>{t("yieldNeedTwo")}</p>
+        )}
+        {harvested.length > 0 && (
+          <YieldChart
+            unit={t("cropYield")}
+            bars={harvested.map((h, i) => ({
+              label: seasonName(h),
+              value: h.yieldTHa as number,
+              latest: i === harvested.length - 1,
+            }))}
+          />
         )}
         <p className="crop-note">{t("yieldNote")}</p>
       </section>

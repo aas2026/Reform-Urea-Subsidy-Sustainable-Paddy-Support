@@ -16,12 +16,22 @@ export default function ScoreBreakdown({ checked }: { checked: Checked }) {
     <section className="breakdown" aria-labelledby="breakdown-heading">
       <h2 id="breakdown-heading">{t("breakdownTitle")}</h2>
       <p className="breakdown-lead">{t("breakdownLead")}</p>
-      <div className="stack" aria-hidden="true">
-        {categories.map((c) => (
-          <div key={c.id} className="stack-seg" data-category={c.id} style={{ flexGrow: c.weight }}>
-            <i style={{ width: `${(categorySubtotal(c, checked) / c.weight) * 100}%` }} />
-          </div>
-        ))}
+      {/* A field of 100 small plots, one per point. Each category owns whole
+          columns (5 plots each), and its plots turn from water to paddy as its
+          points are earned. Tilted back for a 3D field; decorative only. */}
+      <div className="field3d" aria-hidden="true">
+        <div className="field3d-plane">
+          {categories.map((c) => {
+            const earned = categorySubtotal(c, checked);
+            return (
+              <div key={c.id} className="field3d-plot" data-category={c.id} style={{ flexGrow: c.weight }}>
+                {Array.from({ length: c.weight }, (_, i) => (
+                  <i key={i} className={i < earned ? "on" : undefined} style={{ transitionDelay: `${(i % 5) * 30 + Math.floor(i / 5) * 25}ms` }} />
+                ))}
+              </div>
+            );
+          })}
+        </div>
       </div>
       <ul className="legend">
         {categories.map((c) => (

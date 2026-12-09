@@ -232,3 +232,46 @@ h1 { margin: 4px 0 0; font-size: 1.6rem; }
   .print-foot { font-size: 9pt; color: #444; }
   .print-summary, .print-table tr { break-inside: avoid; }
 }
+
+/* app navigation (score card, crop and yield): a tab strip under the app bar */
+.appnav {
+  display: flex; gap: 4px; overflow-x: auto; padding: 0 max(4vw, 16px);
+  background: var(--card); border-bottom: 1px solid var(--line);
+}
+.appnav a {
+  color: var(--ink); text-decoration: none; padding: 10px 14px; min-height: 44px; display: inline-flex;
+  align-items: center; border-bottom: 3px solid transparent; white-space: nowrap;
+}
+.appnav a[aria-current="page"] { border-bottom-color: var(--accent); color: var(--accent); font-weight: 700; }
+.appnav a:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+@media print { .appnav { display: none; } }
+
+/* crop record and yield (ARCHITECTURE.md section 13) */
+.crop h2 { font-size: 1.1rem; margin: 0 0 10px; }
+.crop-intro { color: var(--muted); max-width: 46rem; }
+.crop-yield, .crop-list { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-top: 16px; }
+.yield-result { border-radius: 8px; padding: 10px 14px; }
+.yield-result p { margin: 4px 0; }
+.yield-headline { font-size: 1.25rem; font-weight: 700; }
+.yield-up { background: var(--accent-soft); color: #1b5e20; }
+.yield-down { background: #fdecea; color: #8c1d18; }
+.yield-same { background: var(--warn); }
+.crop-note { color: var(--muted); font-size: 0.85rem; margin: 8px 0 0; }
+.crop-form { margin-top: 16px; padding: 16px; }
+.crop-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 16px; }
+.field select {
+  width: 100%; padding: 12px; min-height: 46px; font-size: 16px; border: 1px solid #6f7f72;
+  border-radius: 8px; background: #fff; color: var(--ink);
+}
+.field select:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.field select[aria-invalid="true"] { border-color: #b3261e; }
+.field-hint { display: block; color: var(--muted); font-size: 0.8rem; margin-top: 4px; }
+.crop-submit { grid-column: 1 / -1; max-width: 320px; }
+.crop-saved { background: var(--accent-soft); border-radius: 8px; padding: 8px 12px; color: #1b5e20; font-weight: 600; }
+.crop-form [tabindex="-1"]:focus { outline: none; }
+.table-scroll { overflow-x: auto; }
+.crop-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.crop-table th, .crop-table td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.crop-table thead th { color: var(--muted); font-weight: 600; font-size: 0.85rem; }
+.crop-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.reset.small { min-height: 44px; padding: 6px 12px; font-size: 0.85rem; }

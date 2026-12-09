@@ -1,13 +1,21 @@
 "use client";
 
+import Link from "next/link";
 import { signOut } from "@/app/actions";
 import { DEMO_OFFICER_PROFILE as officer } from "@/lib/auth";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import LanguageSwitch from "./LanguageSwitch";
 
-export default function AppBar() {
+export type Section = "score" | "crop";
+
+export default function AppBar({ current = "score" }: { current?: Section }) {
   const { t } = useLanguage();
+  const links: { id: Section; href: string; label: string }[] = [
+    { id: "score", href: "/", label: t("navScoreCard") },
+    { id: "crop", href: "/crop", label: t("navCrop") },
+  ];
   return (
+    <>
     <header className="appbar">
       <strong>{t("appName")}</strong>
       <div className="appbar-right">
@@ -25,5 +33,13 @@ export default function AppBar() {
         </form>
       </div>
     </header>
+      <nav className="appnav" aria-label={t("mainNav")}>
+        {links.map((l) => (
+          <Link key={l.id} href={l.href} aria-current={l.id === current ? "page" : undefined}>
+            {l.label}
+          </Link>
+        ))}
+      </nav>
+    </>
   );
 }

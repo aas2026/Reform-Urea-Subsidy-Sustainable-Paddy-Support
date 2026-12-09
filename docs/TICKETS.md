@@ -12,5 +12,6 @@ The plan lives in `docs/ARCHITECTURE.md`; each ticket implements one section of 
 | 6 | [Review Bahasa Melayu terms with supervisor or IADA officer](https://github.com/aas2026/Reform-Urea-Subsidy-Sustainable-Paddy-Support/issues/6) | 11 | Needs the reviewer |
 | 7 | [Phone and accessibility pass with a field officer](https://github.com/aas2026/Reform-Urea-Subsidy-Sustainable-Paddy-Support/issues/7) | 3, 9, 11 | Automated pass done; needs a field officer |
 | 8 | [README and demo script polish](https://github.com/aas2026/Reform-Urea-Subsidy-Sustainable-Paddy-Support/issues/8) | 9 | Last |
+| 9 | Crop record and yield comparison (prototype phase 1) | 13 | In review |
 
 Close the issue in the pull request that finishes it (`Closes #N`), and update the Status column in the same pull request.

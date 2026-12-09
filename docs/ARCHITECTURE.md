@@ -245,6 +245,7 @@ Still needs a person (section 11): a field officer on a real phone, outdoors, an
 - Run the phone and accessibility pass with a field officer: the automated part is done (section 9.1); still to do on a real phone, outdoors, with a screen reader by ear.
 - Should phones get a sticky total bar, so the score stays in view while ticking lower activities? (finding from section 9.1)
 - ~~What will the Neon database store first?~~ Crop seasons for the fictional demo plot (section 13.2).
+- Fertiliser rates, soil test classes, lime rates and the subsidy compound grade in `src/data/soil.ts` are **placeholders**. Replace them from the MARDI/DOA tables, then set `SOIL_RATES_DRAFT = false` (section 13.3).
 - Days from sowing to harvest per variety are draft values; check them against MARDI variety sheets, then set `VARIETY_DAYS_DRAFT = false` (section 13.1).
 
 ## 12. Agreed tickets (build order)
@@ -262,6 +263,7 @@ Each ticket is a GitHub Issue (listed with links in `docs/TICKETS.md`), names th
 | 7 | Phone and accessibility pass with a field officer | 3, 9, 9.1, 11 | Automated pass and fixes done 4 December 2026; field-officer session still to do. Findings become fixes or new tickets (rule in section 8) |
 | 8 | README and demo script polish | 9, README, `docs/SMOKE-TEST.md` | Last, once the screens are final |
 | 9 | Crop record and yield comparison (prototype phase 1) | 13 | Built 9 December 2026 at the project owner's request; fictional plot only |
+| 10 | Soil test, fertiliser rate and liming advice (prototype phase 2) | 13.3 | Built 9 December 2026 with **placeholder** rates; needs the MARDI/DOA tables |
 
 ## 13. Soil health and crop tracking prototype
 
@@ -270,7 +272,7 @@ Approved by the project owner on 9 December 2026 as a **prototype only**. Plan: 
 | Phase | What | Status |
 |---|---|---|
 | 1 | Crop record (sowing date, variety, expected harvest) and yield up or down against the previous season | Built (this section) |
-| 2 | Soil test entry, fertiliser rate and liming (pengapuran) advice, rates flagged until MARDI/DOA tables are confirmed | Planned |
+| 2 | Soil test entry, fertiliser rate and liming (pengapuran) advice, rates flagged until MARDI/DOA tables are confirmed | Built with placeholder rates (13.3) |
 | 3 | Plant and root photo reading by an AI model, confirmed by the officer with IPM advice | Planned; needs an Anthropic API key and spend cap |
 
 ### 13.1 Crop record (phase 1)
@@ -297,3 +299,18 @@ Code: pure logic in `src/lib/crop.ts` (tested in `crop.test.ts`), config in `src
 - Not set (CI browser tests, a laptop without `.env`): an in-memory list, lost on restart. The page then shows a "Demo mode" note.
 
 Only the fictional plot is stored; there are no names, IC numbers, phones or locations. Preview deployments use their own Neon branch (`preview`) so test entries never reach the production branch (section 6.1 rule).
+
+### 13.3 Soil test and fertiliser advice (phase 2)
+
+Page `/soil` ("Soil test" tab). The officer types the results from a soil test report: sample date, laboratory (optional), pH, organic matter % (optional), available P (mg/kg) and exchangeable K (cmol/kg). Uploading the report itself, and reading it automatically, waits for phase 3.
+
+From the latest test, `soilAdvice()` in `src/lib/soil.ts` works out:
+
+1. **pH status** against the slide's target 5.3 to 6.1.
+2. **Liming (pengapuran):** ground magnesium limestone in t/ha by pH band (none at pH 5.3 or above), also shown as 50 kg bags per relong.
+3. **Nutrient need** in kg/ha: base N, P2O5 and K2O, with P and K raised or lowered by the soil test class (low, medium, high).
+4. **Products:** compound fertiliser to cover P2O5, then urea for the rest of N and MOP for the rest of K2O, in kg/ha, bags per ha and kg per relong.
+
+**Every rate is a placeholder** (`src/data/soil.ts`, `SOIL_RATES_DRAFT = true`). The page shows a "Draft rates, do not use in the field" note until the values are replaced from the MARDI/DOA tables. Split by growth stage is not built yet.
+
+Storage: `src/lib/soilStore.ts`, Neon table `soil_tests` (created on first use) or in memory, same rules as section 13.2.

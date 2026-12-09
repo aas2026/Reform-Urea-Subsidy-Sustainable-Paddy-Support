@@ -31,8 +31,10 @@ describe("proxy redirects", () => {
     expect(location(proxy(request("/sign-in")))).toBeNull();
   });
 
-  it("protects the crop record page the same way", () => {
-    expect(location(proxy(request("/crop")))).toBe("http://localhost/sign-in");
-    expect(location(proxy(request("/crop", DEMO_SESSION_VALUE)))).toBeNull();
+  it("protects the soil test and crop record pages the same way", () => {
+    for (const path of ["/soil", "/crop"]) {
+      expect(location(proxy(request(path)))).toBe("http://localhost/sign-in");
+      expect(location(proxy(request(path, DEMO_SESSION_VALUE)))).toBeNull();
+    }
   });
 });

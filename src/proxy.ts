@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isSignedIn, SESSION_COOKIE } from "@/lib/auth";
 
 /** Pages that need the demo officer to be signed in. */
-export const PROTECTED_PATHS = ["/", "/crop"];
+export const PROTECTED_PATHS = ["/", "/soil", "/crop"];
 
 // Signed out: the app's pages send you to sign in. Signed in: sign-in sends you to the score card.
 export function proxy(request: NextRequest) {
@@ -22,5 +22,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/crop", "/sign-in"],
+  matcher: ["/", "/soil", "/crop", "/sign-in"],
 };

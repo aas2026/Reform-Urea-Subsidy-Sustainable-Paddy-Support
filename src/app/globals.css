@@ -275,3 +275,6 @@ h1 { margin: 4px 0 0; font-size: 1.6rem; }
 .crop-table thead th { color: var(--muted); font-weight: 600; font-size: 0.85rem; }
 .crop-table .num { text-align: right; font-variant-numeric: tabular-nums; }
 .reset.small { min-height: 44px; padding: 6px 12px; font-size: 0.85rem; }
+.notice-strong { border-left: 4px solid #b26a00; font-weight: 600; }
+.soil-tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 12px; }
+.crop-table caption { text-align: left; font-weight: 700; padding-bottom: 6px; }

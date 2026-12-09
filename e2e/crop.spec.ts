@@ -66,8 +66,15 @@ test("a harvest date before sowing is refused with a clear message", async ({ pa
   test.skip(info.project.name === "phone", "laptop only");
   await signIn(page);
   await page.goto("/crop");
-  await page.getByLabel("Sowing date").fill("2017-09-01");
-  await page.getByLabel("Variety").selectOption("MR219");
+  // Until the page's script has loaded, typing can be lost or the form can
+  // submit without it, which made this test fail now and then in CI. The page
+  // fills the expected harvest date itself once it is live, so repeat the
+  // first two fields until that happens.
+  await expect(async () => {
+    await page.getByLabel("Sowing date").fill("2017-09-01");
+    await page.getByLabel("Variety").selectOption("MR219");
+    await expect(page.getByLabel("Expected harvest date")).not.toHaveValue("", { timeout: 1000 });
+  }).toPass();
   await page.getByLabel("Expected harvest date").fill("2017-08-01");
   await page.getByRole("button", { name: "Save season" }).click();
   await expect(page.getByTestId("crop-errors")).toContainText("must be after the sowing date");

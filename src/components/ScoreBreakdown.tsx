@@ -16,21 +16,16 @@ export default function ScoreBreakdown({ checked }: { checked: Checked }) {
     <section className="breakdown" aria-labelledby="breakdown-heading">
       <h2 id="breakdown-heading">{t("breakdownTitle")}</h2>
       <p className="breakdown-lead">{t("breakdownLead")}</p>
-      {/* A field of 100 small plots, one per point. Each category owns whole
-          columns (5 plots each), and its plots turn from water to paddy as its
-          points are earned. Tilted back for a 3D field; decorative only. */}
+      {/* The farmer's one plot, seen in 3D. Each category is a strip across
+          it, as wide as its weight; paddy grows up the strip from the water as
+          its points are earned. Decorative only: the legend has the numbers. */}
       <div className="field3d" aria-hidden="true">
         <div className="field3d-plane">
-          {categories.map((c) => {
-            const earned = categorySubtotal(c, checked);
-            return (
-              <div key={c.id} className="field3d-plot" data-category={c.id} style={{ flexGrow: c.weight }}>
-                {Array.from({ length: c.weight }, (_, i) => (
-                  <i key={i} className={i < earned ? "on" : undefined} style={{ transitionDelay: `${(i % 5) * 30 + Math.floor(i / 5) * 25}ms` }} />
-                ))}
-              </div>
-            );
-          })}
+          {categories.map((c) => (
+            <div key={c.id} className="field3d-strip" data-category={c.id} style={{ flexGrow: c.weight }}>
+              <i style={{ height: `${(categorySubtotal(c, checked) / c.weight) * 100}%` }} />
+            </div>
+          ))}
         </div>
       </div>
       <ul className="legend">

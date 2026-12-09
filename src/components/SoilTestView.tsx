@@ -7,6 +7,8 @@ import { soilAdvice, type SoilField, type SoilTest } from "@/lib/soil";
 import { fill, type Key } from "@/i18n/dictionary";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { SoilClass } from "@/data/soil";
+import PageHero from "./PageHero";
+import { NutrientBars, PhScale } from "./Infographics";
 
 const initial: SaveSoilState = { status: "idle", errors: [] };
 
@@ -69,8 +71,7 @@ export default function SoilTestView({ tests, persistent }: { tests: SoilTest[] 
 
   return (
     <main className="page crop">
-      <h1>{t("soilTitle")}</h1>
-      <p className="crop-intro">{t("soilIntro")}</p>
+      <PageHero title={t("soilTitle")} intro={t("soilIntro")} icon="soil" />
 
       {SOIL_RATES_DRAFT && (
         <p className="notice notice-strong" role="note" data-testid="soil-draft">
@@ -100,6 +101,15 @@ export default function SoilTestView({ tests, persistent }: { tests: SoilTest[] 
                   : t("soilLimeNo")}
               </p>
             </div>
+            <PhScale ph={latest.pH} min={TARGET_PH.min} max={TARGET_PH.max} label={t("phTargetLabel")} />
+            <NutrientBars
+              unit={t("soilKgHa")}
+              rows={[
+                { label: "N", value: advice.need.N },
+                { label: "P₂O₅", value: advice.need.P2O5 },
+                { label: "K₂O", value: advice.need.K2O },
+              ]}
+            />
 
             <div className="soil-tables">
               <div className="table-scroll">

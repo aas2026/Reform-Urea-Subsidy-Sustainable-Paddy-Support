@@ -5,6 +5,7 @@ import { signOut } from "@/app/actions";
 import { DEMO_OFFICER_PROFILE as officer } from "@/lib/auth";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import LanguageSwitch from "./LanguageSwitch";
+import { HERO_ICONS } from "./PageHero";
 
 export type Section = "score" | "soil" | "photos" | "crop";
 
@@ -19,7 +20,12 @@ export default function AppBar({ current = "score" }: { current?: Section }) {
   return (
     <>
     <header className="appbar">
-      <strong>{t("appName")}</strong>
+      <strong className="brand">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d={HERO_ICONS.score} />
+        </svg>
+        {t("appName")}
+      </strong>
       <div className="appbar-right">
         <span>
           {t("signedInAs")}{" "}
@@ -38,6 +44,9 @@ export default function AppBar({ current = "score" }: { current?: Section }) {
       <nav className="appnav" aria-label={t("mainNav")}>
         {links.map((l) => (
           <Link key={l.id} href={l.href} aria-current={l.id === current ? "page" : undefined}>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d={HERO_ICONS[l.id]} />
+            </svg>
             {l.label}
           </Link>
         ))}

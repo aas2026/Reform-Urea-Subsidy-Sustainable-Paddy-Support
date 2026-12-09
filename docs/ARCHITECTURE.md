@@ -1,7 +1,7 @@
 # Architecture: My Paddy Field score card
 
 **Capstone:** Reform Urea Subsidy: Sustainable Paddy Support at IADA Seberang Perak
-**Status:** MVP draft, 3 December 2026 (updated: demo sign-in, English / Bahasa Melayu; agreed tickets and build order in section 12). 4 December 2026: Neon Postgres database connected but not yet used (section 6.1)
+**Status:** MVP draft, 3 December 2026 (updated: demo sign-in, English / Bahasa Melayu; agreed tickets and build order in section 12). 4 December 2026: Neon Postgres database connected but not yet used (section 6.1). 4 December 2026: print summary (7.1), accessibility pass (9.1), demo script (`docs/DEMO-SCRIPT.md`)
 **Read with:** `BRIEF.md` (what the app does and for whom) and `AGENTS.md` (house rules)
 
 ## 1. Purpose in one sentence
@@ -145,6 +145,7 @@ The numbers in the panel are **generated from the config**, not typed into the t
 | Page, checklist, scoring | Visitor's browser | Ticked IDs, in memory only; language choice in localStorage |
 | Sign-in check and redirects | Vercel server, Singapore (`sin1`) | Nothing stored; reads and sets one cookie |
 | Hosting | Vercel CDN (static files) | Built HTML, CSS, JS |
+| AI first reading of photos | Anthropic API (Claude Opus 5.5), called from the `sin1` server | Nothing kept by the app beyond the reading; needs `ANTHROPIC_API_KEY` (section 13.4) |
 | Code and checks | GitHub and GitHub Actions | Source, tests, history |
 | Database | Neon Postgres (project icy-truth-07153652) | Nothing yet; connection only (section 6.1) |
 
@@ -219,7 +220,7 @@ Each of these would add a server, a database and personal data. Adding any of th
 
 | Gate | Tool | When |
 |---|---|---|
-| Lint, type check, unit tests, build | `npm run check` | Before every commit |
+| Lint, type check, unit tests (including the demo script's promised scores), build | `npm run check` | Before every commit |
 | BRIEF.md acceptance checks in a real browser, laptop and phone | `npm run test:e2e` (Playwright) | Every pull request, in CI |
 | Review by a different AI model | Raw diff and brief, findings fixed or answered | Before merging |
 | Accessibility: WCAG 2.2 A/AA rules, 44px targets, keyboard only | `e2e/a11y.spec.ts` (axe-core and Playwright) | Every pull request, in CI |
@@ -258,6 +259,7 @@ Still needs a person (section 11): a field officer on a real phone, outdoors, an
 - Run the phone and accessibility pass with a field officer: the automated part is done (section 9.1); still to do on a real phone, outdoors, with a screen reader by ear.
 - Should phones get a sticky total bar, so the score stays in view while ticking lower activities? (finding from section 9.1)
 - ~~What will the Neon database store first?~~ Crop seasons for the fictional demo plot (section 13.2).
+- Fertiliser rates, soil test classes, lime rates and the subsidy compound grade in `src/data/soil.ts` are **placeholders**. Replace them from the MARDI/DOA tables, then set `SOIL_RATES_DRAFT = false` (section 13.3).
 - Days from sowing to harvest per variety are draft values; check them against MARDI variety sheets, then set `VARIETY_DAYS_DRAFT = false` (section 13.1).
 
 ## 12. Agreed tickets (build order)
@@ -273,8 +275,10 @@ Each ticket is a GitHub Issue (listed with links in `docs/TICKETS.md`), names th
 | 5 | Confirm activity points and bands with the pilot team, then `DEMO_DEFAULTS = false` | 4, 5.1, 11 | Needs the pilot team's answer |
 | 6 | Bahasa Melayu terms reviewed by supervisor or IADA officer | 11 | Includes new band and guidance text |
 | 7 | Phone and accessibility pass with a field officer | 3, 9, 9.1, 11 | Automated pass and fixes done 4 December 2026; field-officer session still to do. Findings become fixes or new tickets (rule in section 8) |
-| 8 | README and demo script polish | 9, README, `docs/SMOKE-TEST.md` | Last, once the screens are final |
+| 8 | README and demo script polish | 9, README, `docs/SMOKE-TEST.md`, `docs/DEMO-SCRIPT.md` | Done 4 December 2026; `src/lib/demo-script.test.ts` replays the script's scores through `score.ts` |
 | 9 | Crop record and yield comparison (prototype phase 1) | 13 | Built 9 December 2026 at the project owner's request; fictional plot only |
+| 10 | Soil test, fertiliser rate and liming advice (prototype phase 2) | 13.3 | Built 9 December 2026 with **placeholder** rates; needs the MARDI/DOA tables |
+| 11 | Plant and root photo reading with officer IPM advice (prototype phase 3) | 13.4 | Built 9 December 2026; owner chose AI reading and will add the API key |
 
 ## 13. Soil health and crop tracking prototype
 
@@ -283,8 +287,8 @@ Approved by the project owner on 9 December 2026 as a **prototype only**. Plan: 
 | Phase | What | Status |
 |---|---|---|
 | 1 | Crop record (sowing date, variety, expected harvest) and yield up or down against the previous season | Built (this section) |
-| 2 | Soil test entry, fertiliser rate and liming (pengapuran) advice, rates flagged until MARDI/DOA tables are confirmed | Planned |
-| 3 | Plant and root photo reading by an AI model, confirmed by the officer with IPM advice | Planned; needs an Anthropic API key and spend cap |
+| 2 | Soil test entry, fertiliser rate and liming (pengapuran) advice, rates flagged until MARDI/DOA tables are confirmed | Built with placeholder rates (13.3) |
+| 3 | Plant and root photo reading by an AI model, confirmed by the officer with IPM advice | Built (13.4); AI reading switches on when `ANTHROPIC_API_KEY` is set |
 
 ### 13.1 Crop record (phase 1)
 
@@ -310,3 +314,32 @@ Code: pure logic in `src/lib/crop.ts` (tested in `crop.test.ts`), config in `src
 - Not set (CI browser tests, a laptop without `.env`): an in-memory list, lost on restart. The page then shows a "Demo mode" note.
 
 Only the fictional plot is stored; there are no names, IC numbers, phones or locations. Preview deployments use their own Neon branch (`preview`) so test entries never reach the production branch (section 6.1 rule).
+
+### 13.3 Soil test and fertiliser advice (phase 2)
+
+Page `/soil` ("Soil test" tab). The officer types the results from a soil test report: sample date, laboratory (optional), pH, organic matter % (optional), available P (mg/kg) and exchangeable K (cmol/kg). Uploading the report itself, and reading it automatically, waits for phase 3.
+
+From the latest test, `soilAdvice()` in `src/lib/soil.ts` works out:
+
+1. **pH status** against the slide's target 5.3 to 6.1.
+2. **Liming (pengapuran):** ground magnesium limestone in t/ha by pH band (none at pH 5.3 or above), also shown as 50 kg bags per relong.
+3. **Nutrient need** in kg/ha: base N, P2O5 and K2O, with P and K raised or lowered by the soil test class (low, medium, high).
+4. **Products:** compound fertiliser to cover P2O5, then urea for the rest of N and MOP for the rest of K2O, in kg/ha, bags per ha and kg per relong.
+
+**Every rate is a placeholder** (`src/data/soil.ts`, `SOIL_RATES_DRAFT = true`). The page shows a "Draft rates, do not use in the field" note until the values are replaced from the MARDI/DOA tables. Split by growth stage is not built yet.
+
+Storage: `src/lib/soilStore.ts`, Neon table `soil_tests` (created on first use) or in memory, same rules as section 13.2.
+
+### 13.4 Plant and root photos with officer IPM advice (phase 3)
+
+Page `/photos` ("Plant photos" tab).
+
+1. **New case:** 1 to 4 photos (whole plant, leaf close-up, roots, field), growth stage, optional note. The browser shrinks each photo to 1280 px JPEG before sending (Server Action body limit 4 MB in `next.config.ts`). Days after sowing come from the latest crop record (section 13.1).
+2. **AI first reading** (`src/lib/photoAi.ts`): Claude Opus 5.5 (`PHOTO_MODEL` in `src/data/photo.ts`) returns JSON in a fixed schema: photo quality, summary, up to 4 likely problems (nutrient, pest, disease, water or soil, other) with likelihood and signs, and field checks, each in EN and BM. `parseReading()` rejects anything outside the schema. The system prompt forbids naming any pesticide product, active ingredient or dose; the farmer's note is passed as quoted data. Server-side refusal fallbacks are on (`fallbacks: "default"`). The page labels it "First reading (AI, not a diagnosis)".
+3. **Officer review:** the officer writes the confirmed problem and the IPM advice (monitoring, cultural, biological, then chemical only above the threshold). The case shows "Reviewed by officer".
+
+Without `ANTHROPIC_API_KEY` (CI, or before the key is added) cases are still saved, the page says the AI reading is off, and the officer writes the reading by hand.
+
+**Key and cost:** create the key in the Anthropic Console with a monthly spend limit (e.g. US$20) and add it in Vercel as `ANTHROPIC_API_KEY` (Sensitive) for Preview and Production. A 4-photo case costs roughly US$0.03 at Opus 5.5 list prices ($4 / $20 per million input / output tokens).
+
+Storage: `src/lib/photoStore.ts`, Neon table `photo_cases` (photos as base64 in `jsonb`, fine for a prototype; move to Vercel Blob before real use) or in memory. Only the fictional demo plot is stored, and the form asks for no people in photos.

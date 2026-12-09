@@ -390,3 +390,29 @@ h1 { margin: 4px 0 0; font-size: 1.6rem; }
 .crop-table thead th { color: var(--muted); font-weight: 600; font-size: 0.85rem; }
 .crop-table .num { text-align: right; font-variant-numeric: tabular-nums; }
 .reset.small { min-height: 44px; padding: 6px 12px; font-size: 0.85rem; }
+.notice-strong { border-left: 4px solid #b26a00; font-weight: 600; }
+.soil-tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 12px; }
+.crop-table caption { text-align: left; font-weight: 700; padding-bottom: 6px; }
+
+/* plant and root photo cases (ARCHITECTURE.md section 13.4) */
+.field textarea {
+  width: 100%; padding: 12px; font-size: 16px; border: 1px solid #6f7f72; border-radius: 8px;
+  background: #fff; color: var(--ink); font-family: inherit;
+}
+.field textarea:focus-visible, .field input[type="file"]:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.photo-files { grid-column: 1 / -1; }
+.field input[type="file"] { min-height: 46px; font-size: 16px; max-width: 100%; }
+.photo-case { padding: 16px; margin-top: 12px; }
+.photo-case-head { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: baseline; }
+.photo-case h3 { margin: 0; font-size: 1rem; }
+.photo-case h4 { margin: 12px 0 6px; font-size: 0.95rem; }
+.photo-case h5 { margin: 8px 0 4px; font-size: 0.9rem; }
+.photo-status { font-size: 0.8rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; }
+.photo-status-new { background: var(--warn); }
+.photo-status-reviewed { background: var(--accent-soft); color: #1b5e20; }
+.photo-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+.photo-thumbs img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
+.photo-ai { background: var(--bg); border-radius: 8px; padding: 4px 12px 8px; margin-top: 12px; }
+.photo-problems li + li { margin-top: 6px; }
+.btn-inline { width: auto; padding: 0 20px; }
+.photo-remove { margin-top: 12px; }

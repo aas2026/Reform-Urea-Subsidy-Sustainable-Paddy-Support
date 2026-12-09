@@ -198,6 +198,8 @@ Real accounts (registration, password reset, roles), shared records, evidence up
 
 Each of these would add a server, a database and personal data. Adding any of them is a new ticket, and this page gets updated first.
 
+**Prototype extension (9 December 2026).** The project owner approved a phased "soil health and crop tracking" prototype (section 13): crop record and yield comparison, then soil test advice, then photo reading with officer IPM advice. It stays a demo: one fictional plot, the demo officer sign-in, no real farmer details. Real accounts and real farmer records remain out of scope.
+
 **Rule for new ideas:** a new idea is written into this file (the section it changes, or section 11 as an open question) **before** it becomes a ticket. A ticket names the section it implements. If an idea can't be placed in a section, it is not ready to be a ticket.
 
 ## 9. Quality gates
@@ -242,7 +244,8 @@ Still needs a person (section 11): a field officer on a real phone, outdoors, an
 - Check the Bahasa Melayu agricultural terms (including the band labels and guidance text) with the supervisor or an IADA officer.
 - Run the phone and accessibility pass with a field officer: the automated part is done (section 9.1); still to do on a real phone, outdoors, with a screen reader by ear.
 - Should phones get a sticky total bar, so the score stays in view while ticking lower activities? (finding from section 9.1)
-- What will the Neon database store first, and does that stay inside BRIEF.md's scope? (section 6.1)
+- ~~What will the Neon database store first?~~ Crop seasons for the fictional demo plot (section 13.2).
+- Days from sowing to harvest per variety are draft values; check them against MARDI variety sheets, then set `VARIETY_DAYS_DRAFT = false` (section 13.1).
 
 ## 12. Agreed tickets (build order)
 
@@ -258,3 +261,39 @@ Each ticket is a GitHub Issue (listed with links in `docs/TICKETS.md`), names th
 | 6 | Bahasa Melayu terms reviewed by supervisor or IADA officer | 11 | Includes new band and guidance text |
 | 7 | Phone and accessibility pass with a field officer | 3, 9, 9.1, 11 | Automated pass and fixes done 4 December 2026; field-officer session still to do. Findings become fixes or new tickets (rule in section 8) |
 | 8 | README and demo script polish | 9, README, `docs/SMOKE-TEST.md`, `docs/DEMO-SCRIPT.md` | Done 4 December 2026; `src/lib/demo-script.test.ts` replays the script's scores through `score.ts` |
+| 9 | Crop record and yield comparison (prototype phase 1) | 13 | Built 9 December 2026 at the project owner's request; fictional plot only |
+
+## 13. Soil health and crop tracking prototype
+
+Approved by the project owner on 9 December 2026 as a **prototype only**. Plan: [Soil health & crop tracking: phased plan](https://claude.ai/artifact/Pd3mMvNtcraDrF3nWNFcRu).
+
+| Phase | What | Status |
+|---|---|---|
+| 1 | Crop record (sowing date, variety, expected harvest) and yield up or down against the previous season | Built (this section) |
+| 2 | Soil test entry, fertiliser rate and liming (pengapuran) advice, rates flagged until MARDI/DOA tables are confirmed | Planned |
+| 3 | Plant and root photo reading by an AI model, confirmed by the officer with IPM advice | Planned; needs an Anthropic API key and spend cap |
+
+### 13.1 Crop record (phase 1)
+
+Page `/crop` ("Crop & yield" in the tab strip under the app bar). The signed-in demo officer records seasons for the fictional plot `SP-PLOT-B12`:
+
+| Field | Rule |
+|---|---|
+| Season | Main season or off season, plus a year (2015 to 2035). One record per season and year; saving again replaces it |
+| Sowing date (tarikh menabur) | A real date |
+| Variety | From `src/data/crop.ts` (MR 219, MR 220 CL2, MR 263, MR 269, MR 284, MR 297, MR 315, Other) |
+| Expected harvest | Filled in as sowing date + the variety's days to harvest; the officer can change it; must be after sowing |
+| Yield (t/ha) | 0 to 15, two decimals; blank until harvested |
+
+Yield comparison: `yieldChange()` in `src/lib/crop.ts` takes the two latest seasons (by sowing date) that have a yield and returns up, down or same, the difference in t/ha and the percentage. The page says it compares recorded yields only. Days to harvest are **draft** values (`VARIETY_DAYS_DRAFT`), shown with a note until checked against MARDI variety sheets.
+
+Code: pure logic in `src/lib/crop.ts` (tested in `crop.test.ts`), config in `src/data/crop.ts`, Server Actions in `src/app/crop/actions.ts` (each checks the demo sign-in itself), page in `src/app/crop/page.tsx`, view in `src/components/CropRecord.tsx`. Every label is in EN and BM.
+
+### 13.2 Storage
+
+`src/lib/cropStore.ts` picks the store:
+
+- `DATABASE_URL` set: Neon table `crop_seasons`, created on first use (`CREATE TABLE IF NOT EXISTS`, SQL in the same file). Columns: plot ID, season type, year, sowing date, variety, expected harvest, yield, timestamps; unique on (plot, season type, year).
+- Not set (CI browser tests, a laptop without `.env`): an in-memory list, lost on restart. The page then shows a "Demo mode" note.
+
+Only the fictional plot is stored; there are no names, IC numbers, phones or locations. Preview deployments use their own Neon branch (`preview`) so test entries never reach the production branch (section 6.1 rule).

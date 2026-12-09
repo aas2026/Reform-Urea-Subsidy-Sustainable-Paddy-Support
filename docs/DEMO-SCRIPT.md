@@ -22,7 +22,7 @@ The demo walks the slide's **Test → Recycle → Reward** pathway on one screen
 |---|---|---|---|
 | 1 | Open the URL | "A field officer at IADA Seberang Perak opens My Paddy Field on a phone or laptop." | Sign-in page with the demo account printed on it |
 | 2 | Press **BM**, then **EN** | "Every label is in Bahasa Melayu and English." | Sign-in page in BM, then back to EN |
-| 3 | Sign in as `officer.demo@example.com` / `demo1234` | "This is a demo sign-in, not real security. Nothing about the farmer is stored." | Score card for the fictional farmer, plot SP-PLOT-B12, Musim Utama 2026/2027. **0 / 100** · Getting started |
+| 3 | Sign in as `officer.demo@example.com` / `demo1234` | "This is a demo sign-in, not real security. The score card stores nothing." | Score card for the fictional farmer, plot SP-PLOT-B12, Musim Utama 2026/2027. **0 / 100** · Getting started |
 | 4 | **Test.** Tick "Complete a soil test" and "Record soil pH and nutrient results" | "Soil health carries 25 points, from the slide. The guidance under it, pH 5.3 to 6.1, is shown but not scored." | Soil health 25 / 25. **25 / 100** · Getting started |
 | 5 | Tick "Record the soil-based fertiliser recommendation" and "Follow the recommended application rate" | "Fertiliser follows the soil test, instead of a standard allocation. That is the core of the reform." | Fertiliser efficiency 25 / 25. **50 / 100** · Developing practice |
 | 6 | **Recycle.** Tick "Recycle paddy straw using an agreed method" | "Straw is recycled, not burnt. No open burning is guidance; it neither adds nor removes points." | Straw recycling 15 / 20. **65 / 100** · Good practice |
@@ -47,6 +47,6 @@ The demo walks the slide's **Test → Recycle → Reward** pathway on one screen
 | Does a high score mean the farmer gets the subsidy? | No. It describes practice only. Eligibility and payments are outside the MVP (BRIEF.md scope). |
 | Where do the numbers come from? | Weights from the slide; activity points and bands are demo defaults in one file, `src/data/scorecard.ts`, checked by tests to add to 100. |
 | Why isn't open burning a minus score? | Penalties would change the agreed 100-point weights. It is shown as guidance until the pilot team decides. |
-| Is any farmer data stored? | No. Ticks live in the browser and vanish on reload. A database is connected for later work but stores nothing. |
+| Is any farmer data stored? | Not by the score card: ticks live in the browser and vanish on reload. The crop prototype stores season records (dates, variety, yield) for the fictional sample plot only, with no names or contact details. |
 | Can it run offline in the field? | Not yet. It needs a connection to open and to sign in or out. Offline use is future work. |
 | How do you know it works? | Every change runs unit tests, browser tests at laptop and phone size, and accessibility checks before it can be merged. |

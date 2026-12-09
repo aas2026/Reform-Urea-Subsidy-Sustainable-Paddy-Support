@@ -30,4 +30,9 @@ describe("proxy redirects", () => {
   it("shows sign in to a signed-out visitor", () => {
     expect(location(proxy(request("/sign-in")))).toBeNull();
   });
+
+  it("protects the crop record page the same way", () => {
+    expect(location(proxy(request("/crop")))).toBe("http://localhost/sign-in");
+    expect(location(proxy(request("/crop", DEMO_SESSION_VALUE)))).toBeNull();
+  });
 });

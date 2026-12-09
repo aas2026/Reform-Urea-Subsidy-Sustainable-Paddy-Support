@@ -28,13 +28,15 @@ The account is fictional and printed on the sign-in page on purpose: it is a dem
 | English and Bahasa Melayu; ticks stay when switching | `src/i18n/dictionary.ts` |
 | Phone-friendly: 44px tap targets, keyboard use, WCAG AA checks | `docs/ARCHITECTURE.md` 9.1 |
 | Demo sign-in, reset, friendly not-found page | `src/lib/auth.ts`, `src/app/` |
+| Prototype: crop record (sowing date, variety, expected harvest) and yield up or down against last season, on the "Crop & yield" tab | `docs/ARCHITECTURE.md` 13 |
 
 The score is **activity completion**. It is not an eligibility decision and does not measure yield or
 income values. Category weights come from the capstone slide; activity points and bands are proposed
 demo defaults until the pilot team confirms them (the yellow "demo score" banner says so).
 
 Out of scope for the MVP (`BRIEF.md`): real accounts, shared records, evidence uploads, multi-plot
-reporting, government systems, eligibility decisions and payments. Nothing about farmers is stored.
+reporting, government systems, eligibility decisions and payments. Nothing about farmers is stored; the crop
+prototype keeps season records for the fictional sample plot only.
 
 ## Documents
 
@@ -61,8 +63,9 @@ npm run test:e2e     # acceptance and accessibility checks in a real browser (la
 ```
 
 First time running the browser tests: `npx playwright install chromium`.
-The score card needs no environment variables. The Neon database connection (`DATABASE_URL`, not used
-by any page yet) goes in a local `.env` copied from `.env.example`; never commit it.
+The score card needs no environment variables. The crop prototype saves to Neon when `DATABASE_URL` is set
+in a local `.env` (copied from `.env.example`; never commit it); without it, it keeps records in memory
+and shows "Demo mode".
 
 ## Changing weights and activity points
 

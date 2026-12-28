@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { DEMO_SESSION_VALUE, SESSION_COOKIE } from "../src/lib/auth";
+import { cardReady } from "./ready";
 
 test("sign in page switches to Bahasa Melayu", async ({ page }) => {
   await page.goto("/sign-in");
@@ -15,6 +16,7 @@ test("score card switches language, keeps ticks, and remembers the choice", asyn
 }) => {
   await page.context().addCookies([{ name: SESSION_COOKIE, value: DEMO_SESSION_VALUE, url: baseURL! }]);
   await page.goto("/");
+  await cardReady(page);
   await page.getByLabel("Complete a soil test").check();
 
   await page.getByRole("button", { name: "BM, Bahasa Melayu" }).click();

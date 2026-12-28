@@ -14,7 +14,10 @@ import {
 import { expectedHarvestDate, sortSeasons, yieldChange, type FieldError, type Season } from "@/lib/crop";
 import { fill, type Key } from "@/i18n/dictionary";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { currentSeason } from "@/data/scorecard";
 import PageHero from "./PageHero";
+import ReportField from "./ReportField";
+import ScoreCardLink from "./ScoreCardLink";
 import { YieldChart } from "./Infographics";
 
 const initial: SaveSeasonState = { status: "idle", errors: [] };
@@ -25,6 +28,7 @@ const fieldLabel: Record<Exclude<FieldError, "harvestBeforeSowing" | "yield">, K
   sowingDate: "cropSowingDate",
   variety: "cropVariety",
   expectedHarvest: "cropExpectedHarvest",
+  report: "reportLabel",
 };
 
 const signed = (n: number, digits: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n).toFixed(digits)}`;
@@ -117,6 +121,7 @@ export default function CropRecord({
 
         <div ref={statusRef} tabIndex={-1} aria-live="polite">
           {state.status === "saved" && <p className="crop-saved" role="status">{t("cropSaved")}</p>}
+          {state.status === "saved" && <ScoreCardLink />}
           {state.status === "error" && (
             <div className="auth-error" role="alert" data-testid="crop-errors">
               {state.failed ? (
@@ -221,8 +226,9 @@ export default function CropRecord({
               aria-invalid={has("yield") || undefined}
               aria-describedby="yield-hint"
             />
-            <small id="yield-hint" className="field-hint">{t("cropYieldHint")}</small>
+            <small id="yield-hint" className="field-hint">{t("cropYieldHint")} {fill(t("cropScoreNote"), { season: seasonName(currentSeason) })}</small>
           </div>
+          <ReportField id="crop-report" invalid={has("report")} />
           <div className="crop-submit">
             <button className="btn" type="submit" disabled={pending}>
               {pending ? t("cropSaving") : t("cropSave")}
@@ -248,6 +254,7 @@ export default function CropRecord({
                   <th scope="col">{t("cropVariety")}</th>
                   <th scope="col">{t("cropExpectedHarvest")}</th>
                   <th scope="col" className="num">{t("cropYield")}</th>
+                  <th scope="col">{t("reportColumn")}</th>
                   <th scope="col"><span className="sr-only">{t("cropActions")}</span></th>
                 </tr>
               </thead>
@@ -259,6 +266,7 @@ export default function CropRecord({
                     <td>{varietyName(s.variety)}</td>
                     <td>{s.expectedHarvest}</td>
                     <td className="num">{s.yieldTHa === null ? t("cropNotHarvested") : s.yieldTHa.toFixed(2)}</td>
+                    <td>{s.reportName ? <a className="report-link" href={`/report/crop/${s.id}`} download>{s.reportName}</a> : "–"}</td>
                     <td>
                       <form action={removeSeason}>
                         <input type="hidden" name="id" value={s.id} />

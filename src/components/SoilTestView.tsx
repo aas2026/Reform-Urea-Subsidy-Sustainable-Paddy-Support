@@ -8,6 +8,8 @@ import { fill, type Key } from "@/i18n/dictionary";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { SoilClass } from "@/data/soil";
 import PageHero from "./PageHero";
+import ReportField from "./ReportField";
+import ScoreCardLink from "./ScoreCardLink";
 import { NutrientBars, PhScale } from "./Infographics";
 
 const initial: SaveSoilState = { status: "idle", errors: [] };
@@ -19,6 +21,7 @@ const fieldLabel: Record<SoilField, Key> = {
   organicMatter: "soilOm",
   availableP: "soilP",
   exchangeableK: "soilK",
+  report: "reportLabel",
 };
 
 const classKey: Record<SoilClass, Key> = { low: "soilClassLow", medium: "soilClassMedium", high: "soilClassHigh" };
@@ -167,6 +170,7 @@ export default function SoilTestView({ tests, persistent }: { tests: SoilTest[] 
         <h2 id="soil-form-title">{t("soilFormTitle")}</h2>
         <div ref={statusRef} tabIndex={-1} aria-live="polite">
           {state.status === "saved" && <p className="crop-saved" role="status">{t("soilSaved")}</p>}
+          {state.status === "saved" && <ScoreCardLink />}
           {state.status === "error" && (
             <div className="auth-error" role="alert" data-testid="soil-errors">
               {state.failed ? (
@@ -193,11 +197,12 @@ export default function SoilTestView({ tests, persistent }: { tests: SoilTest[] 
           <NumberField name="organicMatter" label={t("soilOm")} limits={inputLimits.organicMatter} step="0.01" invalid={has("organicMatter")} />
           <NumberField name="availableP" label={t("soilP")} limits={inputLimits.availableP} step="0.01" required invalid={has("availableP")} />
           <NumberField name="exchangeableK" label={t("soilK")} limits={inputLimits.exchangeableK} step="0.01" required invalid={has("exchangeableK")} />
+          <ReportField id="soil-report" invalid={has("report")} />
           <div className="crop-submit">
             <button className="btn" type="submit" disabled={pending}>
               {pending ? t("cropSaving") : t("soilSave")}
             </button>
-            <small className="field-hint">{t("soilUploadNote")}</small>
+            <small className="field-hint">{t("soilScoreNote")}</small>
           </div>
         </form>
       </section>
@@ -217,6 +222,7 @@ export default function SoilTestView({ tests, persistent }: { tests: SoilTest[] 
                     <th scope="col" className="num">{t("soilP")}</th>
                     <th scope="col" className="num">{t("soilK")}</th>
                     <th scope="col">{t("soilLab")}</th>
+                    <th scope="col">{t("reportColumn")}</th>
                     <th scope="col"><span className="sr-only">{t("cropActions")}</span></th>
                   </tr>
                 </thead>
@@ -228,6 +234,7 @@ export default function SoilTestView({ tests, persistent }: { tests: SoilTest[] 
                       <td className="num">{s.availableP}</td>
                       <td className="num">{s.exchangeableK}</td>
                       <td>{s.lab || "–"}</td>
+                      <td>{s.reportName ? <a className="report-link" href={`/report/soil/${s.id}`} download>{s.reportName}</a> : "–"}</td>
                       <td>
                         <form action={removeSoilTest}>
                           <input type="hidden" name="id" value={s.id} />

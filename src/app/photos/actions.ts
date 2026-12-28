@@ -55,6 +55,7 @@ export async function createCase(_prev: NewCaseState, formData: FormData): Promi
     return { status: "error", errors: [], failed: true };
   }
   revalidatePath("/photos");
+  revalidatePath("/"); // the score card counts photo cases
   return { status: "saved", errors: [] };
 }
 
@@ -75,4 +76,5 @@ export async function removeCase(formData: FormData): Promise<void> {
   if (!Number.isInteger(id) || id <= 0) return;
   await getPhotoStore().remove(DEMO_PLOT_ID, id);
   revalidatePath("/photos");
+  revalidatePath("/"); // the score card counts photo cases
 }

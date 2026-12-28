@@ -16,12 +16,18 @@
  */
 
 import type { Bilingual } from "@/i18n/dictionary";
+import type { SeasonType } from "@/data/crop";
 
 export type Activity = {
   id: string;
   label: Bilingual;
   points: number;
+  /** Saved record that earns this activity by itself (ARCHITECTURE.md section 13.5). */
+  record?: RecordSource;
 };
+
+/** The tab a record comes from: a soil test, the current season's yield, or a plant photo case. */
+export type RecordSource = "soil" | "yield" | "photos";
 
 export type Category = {
   id: string;
@@ -69,6 +75,9 @@ export const farmer = {
   area: "IADA Seberang Perak",
 };
 
+/** `farmer.season` as the crop page stores it: only this season's yield counts. */
+export const currentSeason: { seasonType: SeasonType; year: number } = { seasonType: "main", year: 2026 };
+
 export const categories: Category[] = [
   {
     id: "soil-health",
@@ -86,6 +95,7 @@ export const categories: Category[] = [
           ms: "Jalankan ujian tanah",
         },
         points: 10,
+        record: "soil",
       },
       {
         id: "soil-results",
@@ -94,6 +104,7 @@ export const categories: Category[] = [
           ms: "Rekod keputusan pH dan nutrien tanah",
         },
         points: 15,
+        record: "soil",
       },
     ],
   },
@@ -109,6 +120,7 @@ export const categories: Category[] = [
           ms: "Rekod cadangan baja berdasarkan ujian tanah",
         },
         points: 10,
+        record: "soil",
       },
       {
         id: "fert-rate",
@@ -159,6 +171,7 @@ export const categories: Category[] = [
           ms: "Rekod hasil tuaian dalam t/ha",
         },
         points: 10,
+        record: "yield",
       },
       {
         id: "income",
@@ -190,6 +203,7 @@ export const categories: Category[] = [
           ms: "Jalankan dan rekod pemerhatian biodiversiti di sawah",
         },
         points: 5,
+        record: "photos",
       },
     ],
   },

@@ -13,6 +13,8 @@ export type PhotoStore = {
   kind: "database" | "memory";
   /** Newest first. */
   list(plotId: string): Promise<PhotoCase[]>;
+  /** Date of the newest case (YYYY-MM-DD, Malaysia), without loading any photos. */
+  latestDate(plotId: string): Promise<string | null>;
   add(plotId: string, c: NewCase): Promise<void>;
   review(plotId: string, id: number, officerDiagnosis: string, ipmAdvice: string): Promise<void>;
   remove(plotId: string, id: number): Promise<void>;
@@ -77,6 +79,13 @@ function databaseStore(): PhotoStore {
         FROM photo_cases WHERE plot_id = ${plotId} ORDER BY created_at DESC LIMIT 20`) as Row[];
       return rows.map(fromRow);
     },
+    async latestDate(plotId) {
+      await ensure();
+      const rows = (await sql()`
+        SELECT to_char(max(created_at) AT TIME ZONE 'Asia/Kuala_Lumpur', 'YYYY-MM-DD') AS latest
+        FROM photo_cases WHERE plot_id = ${plotId}`) as { latest: string | null }[];
+      return rows[0]?.latest ?? null;
+    },
     async add(plotId, c) {
       await ensure();
       await sql()`
@@ -101,11 +110,14 @@ function databaseStore(): PhotoStore {
 export function memoryPhotoStore(): PhotoStore {
   const rows = new Map<string, PhotoCase[]>();
   let nextId = 1;
-  const stamp = () => new Date().toISOString().slice(0, 16).replace("T", " ");
+  const stamp = () => new Date(Date.now() + 8 * 3_600_000).toISOString().slice(0, 16).replace("T", " ");
   return {
     kind: "memory",
     async list(plotId) {
       return [...(rows.get(plotId) ?? [])].sort((a, b) => b.id - a.id);
+    },
+    async latestDate(plotId) {
+      return (await this.list(plotId))[0]?.createdAt.slice(0, 10) ?? null;
     },
     async add(plotId, c) {
       const row: PhotoCase = { ...c, id: nextId++, createdAt: stamp(), status: "new", officerDiagnosis: "", ipmAdvice: "" };

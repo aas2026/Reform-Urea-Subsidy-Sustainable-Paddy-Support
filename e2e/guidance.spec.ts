@@ -1,12 +1,14 @@
 import { expect, test } from "@playwright/test";
 import { categories } from "../src/data/scorecard";
 import { DEMO_SESSION_VALUE, SESSION_COOKIE } from "../src/lib/auth";
+import { cardReady } from "./ready";
 
 // ARCHITECTURE.md section 4.1: slide guidance is shown as text only, in EN and BM, and earns no points.
 
 test.beforeEach(async ({ page, baseURL }) => {
   await page.context().addCookies([{ name: SESSION_COOKIE, value: DEMO_SESSION_VALUE, url: baseURL! }]);
   await page.goto("/");
+  await cardReady(page);
 });
 
 test("soil and straw guidance show in English and Bahasa Melayu", async ({ page }) => {

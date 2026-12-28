@@ -15,5 +15,6 @@ The plan lives in `docs/ARCHITECTURE.md`; each ticket implements one section of 
 | 9 | Crop record and yield comparison (prototype phase 1) | 13 | In review |
 | 10 | Soil test, fertiliser rate and liming advice (prototype phase 2) | 13.3 | In review; placeholder rates |
 | 11 | Plant and root photo reading with officer IPM advice (prototype phase 3) | 13.4 | In review; needs `ANTHROPIC_API_KEY` |
+| 12 | Score card updates itself from the three record pages; report files | 13.5, 13.6 | In review |
 
 Close the issue in the pull request that finishes it (`Closes #N`), and update the Status column in the same pull request.

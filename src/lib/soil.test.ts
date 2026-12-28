@@ -1,18 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { baseNeed, classFactor, fertilisers, limeBands, TARGET_PH } from "@/data/soil";
-import { classify, limeRate, nutrientNeed, parseSoilTest, phStatus, productPlan, soilAdvice } from "./soil";
+import { limeBands, schedule } from "@/data/soil";
+import { classify, limeRate, nutrientNeed, parseSoilTest, phStatus, plannedLines, productPlan, soilAdvice, stagePlan } from "./soil";
 
 describe("config", () => {
-  it("lime bands run from lowest pH up and stop at the target minimum", () => {
-    const belows = limeBands.map((b) => b.below);
-    expect([...belows].sort((a, b) => a - b)).toEqual(belows);
-    expect(belows[belows.length - 1]).toBe(TARGET_PH.min);
-    for (let i = 1; i < limeBands.length; i++) expect(limeBands[i].tPerHa).toBeLessThan(limeBands[i - 1].tPerHa);
-  });
-
-  it("class factors lower the rate as the soil gets richer", () => {
-    expect(classFactor.low).toBeGreaterThan(classFactor.medium);
-    expect(classFactor.medium).toBeGreaterThan(classFactor.high);
+  it("lime bands run from lowest pH up, with less lime as pH rises", () => {
+    for (let i = 1; i < limeBands.length; i++) {
+      expect(limeBands[i].below).toBeGreaterThan(limeBands[i - 1].below);
+      expect(limeBands[i].tPerHa).toBeLessThan(limeBands[i - 1].tPerHa);
+    }
   });
 });
 
@@ -24,12 +19,8 @@ describe("pH and liming", () => {
     expect(phStatus(6.2)).toBe("high");
   });
 
-  it("recommends lime only below the target, more for more acid soil", () => {
-    expect(limeRate(4.2)).toBe(limeBands[0].tPerHa);
-    expect(limeRate(4.8)).toBe(limeBands[1].tPerHa);
-    expect(limeRate(5.2)).toBe(limeBands[2].tPerHa);
-    expect(limeRate(5.3)).toBe(0);
-    expect(limeRate(6.5)).toBe(0);
+  it("follows the DOA lime table at its edges", () => {
+    expect([3.5, 3.51, 4.49, 4.5, 4.99, 5, 5.2, 6.5].map(limeRate)).toEqual([5, 3, 3, 1, 1, 0, 0, 0]);
   });
 });
 
@@ -41,45 +32,33 @@ describe("nutrient need", () => {
     expect(classify(30, limits)).toBe("high");
   });
 
-  it("adjusts P and K by soil class and keeps N at the base", () => {
-    const need = nutrientNeed({ availableP: 5, exchangeableK: 0.9 });
-    expect(need).toEqual({
-      N: baseNeed.N,
-      P2O5: Math.round(baseNeed.P2O5 * classFactor.low),
-      K2O: Math.round(baseNeed.K2O * classFactor.high),
-      pClass: "low",
-      kClass: "high",
-    });
+  it("adds up the DOA schedule, without MAP or MOP where the soil is already high", () => {
+    expect(nutrientNeed({ availableP: 5, exchangeableK: 0.1 })).toEqual({ N: 110, P2O5: 70, K2O: 80, pClass: "low", kClass: "low" });
+    expect(nutrientNeed({ availableP: 40, exchangeableK: 0.9 })).toEqual({ N: 104, P2O5: 42, K2O: 62, pClass: "high", kClass: "high" });
   });
 });
 
-describe("productPlan", () => {
-  it("supplies at least the nutrient need, within rounding", () => {
-    const need = { N: 120, P2O5: 60, K2O: 60 };
-    const plan = productPlan(need);
-    const supplied = { N: 0, P2O5: 0, K2O: 0 };
-    for (const p of plan) {
-      const f = fertilisers[p.id];
-      supplied.N += p.kgPerHa * f.N;
-      supplied.P2O5 += p.kgPerHa * f.P2O5;
-      supplied.K2O += p.kgPerHa * f.K2O;
-    }
-    for (const k of ["N", "P2O5", "K2O"] as const) expect(supplied[k]).toBeGreaterThan(need[k] - 3);
+describe("productPlan and stagePlan", () => {
+  it("gives the DOA season totals: 240 kg compound, 80 kg urea, 150 kg supplementary", () => {
+    const kg = Object.fromEntries(productPlan(schedule).map((p) => [p.id, p.kgPerHa]));
+    expect(kg).toEqual({ compound: 240, map: 55, mop: 30, urea: 80, supplementary: 150 });
+    expect(productPlan(schedule)[0]).toMatchObject({ bagsPerHa: 4.8, kgPerRelong: 69 });
   });
 
-  it("never gives a negative amount and shows bags and per-relong amounts", () => {
-    const plan = productPlan({ N: 10, P2O5: 90, K2O: 5 });
-    for (const p of plan) expect(p.kgPerHa).toBeGreaterThanOrEqual(0);
-    const compound = plan.find((p) => p.id === "compound")!;
-    expect(compound.bagsPerHa).toBeCloseTo(compound.kgPerHa / 50, 1);
-    expect(compound.kgPerRelong).toBe(Math.round(compound.kgPerHa * 0.2878));
+  it("times each stage by method and maturity", () => {
+    const urea = (m: "direct" | "transplant", d: number) => stagePlan(schedule, m, d, "2026-08-01").find((r) => r.product === "urea")!;
+    expect(urea("direct", 100)).toMatchObject({ days: [25, 30], from: "2026-08-26", to: "2026-08-31" });
+    expect(urea("direct", 113).days).toEqual([30, 35]);
+    expect(urea("transplant", 120).days).toEqual([25, 30]);
+    expect(stagePlan(schedule, "direct", 110, null)[0].from).toBeNull();
   });
 
   it("soilAdvice puts it together", () => {
     const a = soilAdvice({ pH: 4.8, availableP: 20, exchangeableK: 0.3 });
     expect(a.phStatus).toBe("low");
     expect(a.limeTPerHa).toBeGreaterThan(0);
-    expect(a.products).toHaveLength(3);
+    expect(a.products).toHaveLength(5);
+    expect(plannedLines({ availableP: 20, exchangeableK: 0.3 })).toHaveLength(7);
   });
 });
 

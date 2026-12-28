@@ -10,7 +10,7 @@ The demo walks the slide's **Test → Recycle → Reward** pathway on one screen
 - Open https://my-paddy-field.vercel.app in a private window. It should open "Sign in" with no Vercel login (Deployment Protection covers previews only, since 4 December 2026). If a Vercel login appears, fix it in Project Settings > Deployment Protection before presenting.
 - On the presenting laptop, open the production URL and sign out so the demo starts at "Sign in".
 - On your phone, sign in and tick two or three activities, ready for step 13.
-- Remove any saved soil tests, plant photo cases and this season's yield, so the score starts at 0. Saved records earn points by themselves (ARCHITECTURE.md section 13.5).
+- Remove every saved record in the other tabs (the score card's "This season at a glance" shows where some remain), so the score starts at 0. Saved records earn points by themselves (ARCHITECTURE.md section 13.5).
 - Set the language to EN. Close other tabs. Zoom the browser to 125% so the back row can read it.
 - Have a printer or "Save as PDF" ready for step 9.
 - Backup if the network fails: the screenshots in `docs/screenshots/` and `docs/mockups/`, and the clickable prototype `public/prototype/index.html`, which opens from disk (offline it uses a system font).
@@ -48,6 +48,6 @@ The demo walks the slide's **Test → Recycle → Reward** pathway on one screen
 | Does a high score mean the farmer gets the subsidy? | No. It describes practice only. Eligibility and payments are outside the MVP (BRIEF.md scope). |
 | Where do the numbers come from? | Weights from the slide; activity points and bands are demo defaults in one file, `src/data/scorecard.ts`, checked by tests to add to 100. |
 | Why isn't open burning a minus score? | Penalties would change the agreed 100-point weights. It is shown as guidance until the pilot team decides. |
-| Is any farmer data stored? | Hand ticks live in the browser and vanish on reload. The soil, photo and crop pages store records for the fictional sample plot only, with no names or contact details; those records earn their points on the score card by themselves. |
+| Is any farmer data stored? | Hand ticks live in the browser and vanish on reload. The other tabs store records for the fictional sample plot only, with no names or contact details; those records earn their points on the score card by themselves. |
 | Can it run offline in the field? | Not yet. It needs a connection to open and to sign in or out. Offline use is future work. |
 | How do you know it works? | Every change runs unit tests, browser tests at laptop and phone size, and accessibility checks before it can be merged. |

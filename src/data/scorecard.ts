@@ -26,8 +26,8 @@ export type Activity = {
   record?: RecordSource;
 };
 
-/** The tab a record comes from: a soil test, the current season's yield, or a plant photo case. */
-export type RecordSource = "soil" | "yield" | "photos";
+/** The saved record that earns an activity (src/lib/recordScore.ts). */
+export type RecordSource = "soil" | "yield" | "photos" | "fertiliser" | "strawMethod" | "strawRecord" | "income" | "water";
 
 export type Category = {
   id: string;
@@ -71,6 +71,8 @@ export const farmer = {
   farmerId: "SP-DEMO-0001",
   plotId: "SP-PLOT-B12",
   plotSize: "1.2 ha",
+  /** The same area as a number, for amounts per hectare. */
+  plotHa: 1.2,
   season: "Musim Utama 2026/2027",
   area: "IADA Seberang Perak",
 };
@@ -129,6 +131,7 @@ export const categories: Category[] = [
           ms: "Ikut kadar pembajaan yang disyorkan",
         },
         points: 15,
+        record: "fertiliser",
       },
     ],
   },
@@ -148,6 +151,7 @@ export const categories: Category[] = [
           ms: "Kitar semula jerami padi menggunakan kaedah yang dipersetujui",
         },
         points: 15,
+        record: "strawMethod",
       },
       {
         id: "straw-record",
@@ -156,6 +160,7 @@ export const categories: Category[] = [
           ms: "Rekod kaedah dan kuantiti kitar semula",
         },
         points: 5,
+        record: "strawRecord",
       },
     ],
   },
@@ -180,6 +185,7 @@ export const categories: Category[] = [
           ms: "Rekod pendapatan ladang bagi musim ini",
         },
         points: 10,
+        record: "income",
       },
     ],
   },
@@ -195,6 +201,7 @@ export const categories: Category[] = [
           ms: "Jalankan dan rekod pemerhatian kualiti air yang dipersetujui",
         },
         points: 5,
+        record: "water",
       },
       {
         id: "biodiversity",

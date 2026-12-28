@@ -5,6 +5,7 @@ import { isSignedIn, SESSION_COOKIE } from "@/lib/auth";
 import { getCropStore } from "@/lib/cropStore";
 import { DEMO_PLOT_ID } from "@/data/crop";
 import CropRecord from "@/components/CropRecord";
+import { getSeasonData } from "@/lib/seasonData";
 import AppBar from "@/components/AppBar";
 
 export default function CropPage() {
@@ -28,5 +29,6 @@ async function CropData() {
   } catch (e) {
     console.error("crop list failed", e instanceof Error ? e.message : e);
   }
-  return <CropRecord seasons={seasons} persistent={store.kind === "database"} />;
+  const data = await getSeasonData();
+  return <CropRecord records={data?.records ?? null} seasons={seasons} persistent={store.kind === "database"} />;
 }

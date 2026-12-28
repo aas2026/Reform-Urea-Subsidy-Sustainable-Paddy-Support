@@ -2,33 +2,45 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { categories, farmer, DEMO_DEFAULTS, type Activity } from "@/data/scorecard";
+import { categories, farmer, DEMO_DEFAULTS, type Activity, type RecordSource } from "@/data/scorecard";
 import { categorySubtotal, maxScore, ratingBand, totalScore } from "@/lib/score";
-import { earnedByRecords, NO_RECORDS, type ScoreRecords } from "@/lib/recordScore";
+import { RATE_TOLERANCE_PCT } from "@/data/agronomy";
+import type { SeasonData } from "@/lib/indicators";
+import { blockedByRecords, earnedByRecords, NO_RECORDS, type ScoreRecords } from "@/lib/recordScore";
 import { bandLabelKey, fill, type Key } from "@/i18n/dictionary";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import CategoryIcon from "./CategoryIcon";
 import PaddyScene from "./PaddyScene";
 import ScoreBreakdown from "./ScoreBreakdown";
+import SeasonOverview from "./SeasonOverview";
 import { dropHandTicks, setHandTicks, toggleHandTick, useHandTicks } from "./handTicks";
 import { useTilt } from "./useTilt";
 import HowScoreWorks from "./HowScoreWorks";
 import PrintButton from "./PrintButton";
 import PrintSummary from "./PrintSummary";
 
-const waitingKey = { soil: "recordWaitSoil", yield: "recordWaitYield", photos: "recordWaitPhotos" } as const satisfies Record<string, Key>;
-const earnedKey = { soil: "recordFromSoil", yield: "recordFromYield", photos: "recordFromPhotos" } as const satisfies Record<string, Key>;
+const waitingKey = {
+  soil: "recordWaitSoil", yield: "recordWaitYield", photos: "recordWaitPhotos",
+  fertiliser: "recordWaitFertiliser", strawMethod: "recordWaitStrawMethod", strawRecord: "recordWaitStrawRecord",
+  income: "recordWaitIncome", water: "recordWaitWater",
+} as const satisfies Record<RecordSource, Key>;
+const earnedKey = {
+  soil: "recordFromSoil", yield: "recordFromYield", photos: "recordFromPhotos",
+  fertiliser: "recordFromFertiliser", strawMethod: "recordFromStrawMethod", strawRecord: "recordFromStrawRecord",
+  income: "recordFromIncome", water: "recordFromWater",
+} as const satisfies Record<RecordSource, Key>;
 
-/** `records` comes from the soil, crop and photo pages; null means it could not be loaded. */
-export default function ScoreCard({ records }: { records: ScoreRecords | null }) {
+/** `records` and `data` come from the other tabs; null means they could not be loaded. */
+export default function ScoreCard({ records, data }: { records: ScoreRecords | null; data: SeasonData | null }) {
   const { t, pick } = useLanguage();
   const router = useRouter();
   const ticked = useHandTicks();
   const found = records ?? NO_RECORDS;
   const auto = useMemo(() => earnedByRecords(records ?? NO_RECORDS), [records]);
-  useEffect(() => dropHandTicks(auto), [auto]);
+  const blocked = useMemo(() => blockedByRecords(records ?? NO_RECORDS), [records]);
+  useEffect(() => dropHandTicks(new Set([...auto, ...blocked])), [auto, blocked]);
   // Saved records and hand ticks together; score.ts turns them into points.
-  const checked = useMemo(() => new Set([...auto, ...ticked]), [auto, ticked]);
+  const checked = useMemo(() => new Set([...auto, ...[...ticked].filter((id) => !blocked.has(id))]), [auto, blocked, ticked]);
 
   const total = useMemo(() => totalScore(categories, checked), [checked]);
   const max = maxScore(categories);
@@ -47,6 +59,11 @@ export default function ScoreCard({ records }: { records: ScoreRecords | null })
 
   function recordNote(a: Activity): string | null {
     if (!a.record) return null;
+    if (blocked.has(a.id)) {
+      return a.record === "fertiliser"
+        ? fill(t("recordFertiliserOff"), { value: found.fertiliserOff!, pct: RATE_TOLERANCE_PCT })
+        : t("recordStrawBurned");
+    }
     const value = found[a.record];
     return value === null ? t(waitingKey[a.record]) : fill(t(earnedKey[a.record]), { value });
   }
@@ -119,6 +136,8 @@ export default function ScoreCard({ records }: { records: ScoreRecords | null })
 
       <ScoreBreakdown checked={checked} />
 
+      {data && <SeasonOverview data={data} photos={found.photos} />}
+
       <HowScoreWorks />
 
       <section className="grid" ref={grid}>
@@ -161,7 +180,7 @@ export default function ScoreCard({ records }: { records: ScoreRecords | null })
                         <input
                           type="checkbox"
                           checked={checked.has(a.id)}
-                          disabled={auto.has(a.id)}
+                          disabled={auto.has(a.id) || blocked.has(a.id)}
                           aria-describedby={note ? `record-${a.id}` : undefined}
                           onChange={() => toggleHandTick(a.id)}
                         />

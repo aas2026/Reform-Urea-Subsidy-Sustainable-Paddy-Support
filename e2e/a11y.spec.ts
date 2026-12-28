@@ -121,7 +121,7 @@ test("keyboard only: tick, untick, open the panel, reset and switch language", a
   let guard = 0;
   while (!(await page.getByLabel("Complete a soil test").evaluate((el) => el === document.activeElement))) {
     await page.keyboard.press("Tab");
-    if (++guard > 20) throw new Error("Tab never reached the first activity");
+    if (++guard > 40) throw new Error("Tab never reached the first activity");
   }
   await page.keyboard.press("Space");
   await expect(total).toHaveText("10 / 100");

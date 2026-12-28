@@ -18,7 +18,7 @@ test("signed out, the soil page sends you to sign in", async ({ page }) => {
 test("an acid soil test gets liming and a fertiliser plan, marked as draft", async ({ page }, info) => {
   test.skip(info.project.name === "phone", "saves to the shared demo plot; laptop only");
   await signIn(page);
-  await page.getByRole("link", { name: "Soil test" }).click();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Soil test" }).click();
   await expect(page.getByRole("heading", { name: "Soil test and fertiliser advice", level: 1 })).toBeVisible();
   await expect(page.getByTestId("soil-draft")).toContainText("Draft rates");
 

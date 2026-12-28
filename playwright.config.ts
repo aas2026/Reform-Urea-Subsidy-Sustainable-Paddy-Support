@@ -5,7 +5,7 @@ import { defineConfig, devices } from "@playwright/test";
 const baseURL = process.env.E2E_BASE_URL ?? "http://localhost:3100";
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_PATH; // optional: use an installed Chrome
 
-const SAVES_RECORDS = /(soil|crop|photos|records)\.spec\.ts$/;
+const SAVES_RECORDS = /(soil|crop|photos|records|season)\.spec\.ts$/;
 
 export default defineConfig({
   testDir: "e2e",

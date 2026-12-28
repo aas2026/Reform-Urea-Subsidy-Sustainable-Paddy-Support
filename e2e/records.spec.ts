@@ -52,7 +52,7 @@ test("soil test, plant photos and yield each update the score, and removing them
   await expect(page.getByLabel("Complete a soil test")).toBeDisabled();
 
   // Plant photos: +5.
-  await tab(page, "Plant photos").click();
+  await tab(page, "Plant health").click();
   await page.getByLabel(/^Photos/).setInputFiles([{ name: "plant.png", mimeType: "image/png", buffer: PNG }]);
   await page.getByRole("button", { name: "Send for reading" }).click();
   await expect(page.locator("[data-testid^=case-]")).toHaveCount(1);
@@ -94,7 +94,7 @@ test("soil test, plant photos and yield each update the score, and removing them
   await expect(seen(page, "soil-none")).toBeVisible();
   await tab(page, "Score card").click();
   await expect(total(page)).toHaveText("15 / 100");
-  await tab(page, "Plant photos").click();
+  await tab(page, "Plant health").click();
   await page.getByRole("button", { name: /^Remove case/ }).click();
   await expect(seen(page, "photo-none")).toBeVisible();
   await tab(page, "Crop & yield").click();

@@ -6,7 +6,9 @@ import { growthStages, MAX_PHOTOS, NOTE_MAX, problemCategories, RESIZE_TO_PX, RE
 import type { PhotoCase } from "@/lib/photo";
 import { fill, type Key } from "@/i18n/dictionary";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import type { FieldRecord } from "@/lib/records";
 import PageHero from "./PageHero";
+import RecordForms from "./RecordForms";
 import { resizeImage } from "./resizeImage";
 import ScoreCardLink from "./ScoreCardLink";
 
@@ -111,10 +113,12 @@ function CaseCard({ c }: { c: PhotoCase }) {
 
 export default function PhotoCases({
   cases,
+  records,
   persistent,
   aiEnabled,
 }: {
   cases: PhotoCase[] | null;
+  records: FieldRecord[] | null;
   persistent: boolean;
   aiEnabled: boolean;
 }) {
@@ -220,6 +224,8 @@ export default function PhotoCases({
           cases.map((c) => <CaseCard key={c.id} c={c} />)
         )}
       </section>
+
+      <RecordForms tab="photos" records={records} />
 
       <footer className="footer">
         <p>{t("cropFoot")}</p>

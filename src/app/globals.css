@@ -530,3 +530,58 @@ h1 { margin: 4px 0 0; font-size: 1.6rem; }
   .field3d-strip i, .nutrient-track i, .yield-bar { transition: none; }
 }
 @media print { .hero .scene, .hero-badge { display: none; } .hero { min-height: 0; padding: 0; background: none; } }
+
+/* ---- Season records (ARCHITECTURE.md section 14) ---- */
+.table-scroll:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.season-line { margin: 20px 0 0; color: var(--muted); font-size: 0.9rem; }
+.record-head { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
+.record-head h2 { margin: 0; }
+.record-chip { font-size: 0.8rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: #f0f3ed; color: var(--muted); }
+.record-chip.done { background: var(--accent-soft); color: #1b5e20; }
+.record-form { margin-top: 10px; }
+.record-form > summary {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 6px 16px; border: 1.5px solid var(--accent);
+  border-radius: 10px; color: #1f5a23; font-weight: 700; cursor: pointer; list-style: none;
+}
+.record-form > summary::-webkit-details-marker { display: none; }
+.record-form > summary::before { content: "+"; margin-right: 8px; }
+.record-form[open] > summary::before { content: "−"; }
+.record-form > summary:focus-visible { outline: 3px solid #1f5a23; outline-offset: 2px; }
+.record-form form { margin-top: 14px; }
+.field span .optional { font-weight: 400; color: var(--muted); }
+.record-values { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px 18px; margin: 14px 0; }
+.record-values dt { color: var(--muted); font-size: 0.8rem; }
+.record-values dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.record-kind .table-scroll { margin-top: 14px; }
+.record-kind .crop-table thead th, .record-kind .crop-table td { white-space: normal; min-width: 6.5rem; }
+
+.stat-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin: 14px 0 0; }
+.stat-tiles:empty { display: none; }
+.stat-tile { padding: 12px 14px; border-radius: 14px; background: var(--bg); border-left: 4px solid var(--line); }
+.stat-tile.good { border-left-color: var(--accent); }
+.stat-tile.warn { border-left-color: #b26a00; }
+.stat-tile dt { color: var(--muted); font-size: 0.82rem; }
+.stat-tile dd { margin: 2px 0 0; }
+.stat-tile strong { display: block; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.stat-tile dd span { display: block; color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
+.crop-yield > .table-scroll { margin-top: 14px; }
+.crop h3 { font-size: 1rem; margin: 18px 0 6px; }
+.crop-yield .notice { margin: 0 0 12px; }
+.ready-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 4px 16px; }
+.ready-list li { color: var(--muted); }
+.ready-list li.ok { color: #1b5e20; font-weight: 600; }
+.cost-row { grid-template-columns: 9.5rem 1fr 3rem; }
+.cost-row .nutrient-label { font-weight: 500; }
+.cost-row .nutrient-value { text-align: right; }
+
+.overview { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; list-style: none; margin: 0; padding: 0; }
+.overview a {
+  display: flex; gap: 12px; align-items: flex-start; height: 100%; min-height: 76px; padding: 12px; color: var(--ink);
+  text-decoration: none; border: 1.5px solid var(--line); border-radius: 14px;
+}
+.overview a:hover { border-color: #8fbf89; }
+.overview a:focus-visible { outline: 3px solid #1f5a23; outline-offset: 2px; }
+.overview svg { flex: none; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.overview b, .overview-figure, .overview small { display: block; }
+.overview-figure { font-size: 0.92rem; }
+.overview small { color: var(--muted); }

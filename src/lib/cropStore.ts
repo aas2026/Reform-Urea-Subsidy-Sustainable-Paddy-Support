@@ -7,7 +7,7 @@
  *
  * Every record belongs to the fictional demo plot; no personal data is stored.
  */
-import { getSql } from "@/lib/db";
+import { getSql, once } from "@/lib/db";
 import type { ReportFile } from "@/lib/report";
 import type { Season, SeasonInput } from "@/lib/crop";
 import type { SeasonType } from "@/data/crop";
@@ -71,9 +71,8 @@ function fromRow(r: Row): Season {
 }
 
 function databaseStore(): CropStore {
-  let ready: Promise<unknown> | undefined;
   const sql = () => getSql();
-  const ensure = () => (ready ??= sql().query(CREATE_TABLE_SQL).then(() => sql().query(ADD_CROP_REPORT_SQL)));
+  const ensure = once(() => sql().query(CREATE_TABLE_SQL).then(() => sql().query(ADD_CROP_REPORT_SQL)));
 
   return {
     kind: "database",

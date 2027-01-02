@@ -1,7 +1,5 @@
 import { Suspense } from "react";
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
-import { isSignedIn, SESSION_COOKIE } from "@/lib/auth";
+import { officerPage } from "@/lib/officerPage";
 import { getPhotoStore } from "@/lib/photoStore";
 import { scoreRecords } from "@/lib/recordScore";
 import { getSeasonData } from "@/lib/seasonData";
@@ -22,8 +20,7 @@ export default function Home() {
 
 /** Reads the saved records on every visit, so the score always matches the other tabs. */
 async function ScoreData() {
-  const cookieStore = await cookies();
-  if (!isSignedIn(cookieStore.get(SESSION_COOKIE)?.value)) redirect("/sign-in");
+  await officerPage();
   const [data, photos] = await Promise.all([
     getSeasonData(),
     getPhotoStore().latestDate(DEMO_PLOT_ID).catch((e: unknown) => {

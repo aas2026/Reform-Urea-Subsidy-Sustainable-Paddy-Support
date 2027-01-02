@@ -3,7 +3,7 @@
  * Same pattern as cropStore.ts: Neon table soil_tests when DATABASE_URL is set,
  * otherwise an in-memory list. Only the fictional demo plot is stored.
  */
-import { getSql } from "@/lib/db";
+import { getSql, once } from "@/lib/db";
 import type { ReportFile } from "@/lib/report";
 import type { SoilTest, SoilTestInput } from "@/lib/soil";
 
@@ -59,9 +59,8 @@ const fromRow = (r: Row): SoilTest => ({
 });
 
 function databaseStore(): SoilStore {
-  let ready: Promise<unknown> | undefined;
   const sql = () => getSql();
-  const ensure = () => (ready ??= sql().query(CREATE_SOIL_TABLE_SQL).then(() => sql().query(ADD_SOIL_REPORT_SQL)));
+  const ensure = once(() => sql().query(CREATE_SOIL_TABLE_SQL).then(() => sql().query(ADD_SOIL_REPORT_SQL)));
   return {
     kind: "database",
     async list(plotId) {

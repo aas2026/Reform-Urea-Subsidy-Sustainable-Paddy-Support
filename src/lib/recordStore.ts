@@ -4,7 +4,7 @@
  * a jsonb column that parseRecord() has already checked. In memory without
  * DATABASE_URL. Only the fictional demo plot is stored.
  */
-import { getSql } from "@/lib/db";
+import { getSql, once } from "@/lib/db";
 import { sortRecords, type FieldRecord, type RecordData } from "@/lib/records";
 import type { KindId, RecordKind } from "@/data/records";
 import type { SeasonType } from "@/data/crop";
@@ -39,14 +39,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS field_records_single
   ON field_records (plot_id, season_type, year, kind) WHERE single`;
 
 function databaseStore(): RecordStore {
-  let ready: Promise<unknown> | undefined;
   const sql = () => getSql();
-  const ensure = () => {
-    ready ??= sql().query(CREATE_RECORDS_SQL).then(() => sql().query(CREATE_RECORDS_INDEX_SQL));
-    // A failed start (for example a dropped connection) must not block later tries.
-    ready.catch(() => (ready = undefined));
-    return ready;
-  };
+  const ensure = once(() => sql().query(CREATE_RECORDS_SQL).then(() => sql().query(CREATE_RECORDS_INDEX_SQL)));
   return {
     kind: "database",
     async list(plotId, s) {

@@ -261,7 +261,8 @@ Still needs a person (section 11): a field officer on a real phone, outdoors, an
 - Run the phone and accessibility pass with a field officer: the automated part is done (section 9.1); still to do on a real phone, outdoors, with a screen reader by ear.
 - Should phones get a sticky total bar, so the score stays in view while ticking lower activities? (finding from section 9.1)
 - ~~What will the Neon database store first?~~ Crop seasons for the fictional demo plot (section 13.2).
-- Fertiliser rates, soil test classes, lime rates and the subsidy compound grade in `src/data/soil.ts` are **placeholders**. Replace them from the MARDI/DOA tables, then set `SOIL_RATES_DRAFT = false` (section 13.3).
+- The low, medium and high limits for soil P and K in `src/data/soil.ts` are **placeholders**. The lime and fertiliser rates come from DOA's Rice Check Padi 2022 (read from the online PDF). An officer should confirm both, then set `SOIL_RATES_DRAFT = false` (section 13.3).
+- The 10% margin for "followed the recommended rate" (`RATE_TOLERANCE_PCT`) and the carbon factors in `src/data/agronomy.ts` need the pilot team's agreement (section 14).
 - Days from sowing to harvest per variety are draft values; check them against MARDI variety sheets, then set `VARIETY_DAYS_DRAFT = false` (section 13.1).
 
 ## 12. Agreed tickets (build order)
@@ -282,6 +283,7 @@ Each ticket is a GitHub Issue (listed with links in `docs/TICKETS.md`), names th
 | 10 | Soil test, fertiliser rate and liming advice (prototype phase 2) | 13.3 | Built 9 December 2026 with **placeholder** rates; needs the MARDI/DOA tables |
 | 11 | Plant and root photo reading with officer IPM advice (prototype phase 3) | 13.4 | Built 9 December 2026; owner chose AI reading and will add the API key |
 | 12 | Score card updates itself from the soil, photo and crop records; report files on soil and crop | 13.5, 13.6 | Built 28 December 2026 at the project owner's request |
+| 13 | Season records on every tab, with results, a carbon estimate and automatic points | 14 | Built 28 December 2026 from the project owner's selection (items 1 to 16 and 25 to 28) |
 
 ## 13. Soil health and crop tracking prototype
 
@@ -325,11 +327,12 @@ Page `/soil` ("Soil test" tab). The officer types the results from a soil test r
 From the latest test, `soilAdvice()` in `src/lib/soil.ts` works out:
 
 1. **pH status** against the slide's target 5.3 to 6.1.
-2. **Liming (pengapuran):** ground magnesium limestone in t/ha by pH band (none at pH 5.3 or above), also shown as 50 kg bags per relong.
-3. **Nutrient need** in kg/ha: base N, P2O5 and K2O, with P and K raised or lowered by the soil test class (low, medium, high).
-4. **Products:** compound fertiliser to cover P2O5, then urea for the rest of N and MOP for the rest of K2O, in kg/ha, bags per ha and kg per relong.
+2. **Liming (pengapuran):** ground magnesium limestone in t/ha by pH band (none at pH 5.0 or above), also shown as 50 kg bags per relong.
+3. **Products:** the DOA schedule, in kg/ha, bags per ha and kg per relong. The extra MAP or MOP is left out when the soil test is already high in P or K; that rule is ours, not DOA's.
+4. **Nutrients recommended:** the N, P2O5 and K2O those products supply, in kg/ha.
+5. **Organic matter** in t/ha from the soil's CEC, when the fuller soil record has one (section 14).
 
-**Every rate is a placeholder** (`src/data/soil.ts`, `SOIL_RATES_DRAFT = true`). The page shows a "Draft rates, do not use in the field" note until the values are replaced from the MARDI/DOA tables. Split by growth stage is not built yet.
+Lime, organic matter, fertiliser amounts and days are from DOA's [Rice Check Padi 2022](https://www.doa.gov.my/doa/resources/aktiviti_sumber/sumber_awam/penerbitan/pakej_teknologi/padi/rice_check_padi_2022.pdf), Jadual 1, 2, 6 and 7. The low, medium and high limits for P and K are still **placeholders**, so `SOIL_RATES_DRAFT` stays true and the page keeps its "Draft rates" note. The Fertiliser tab shows the split by growth stage with dates.
 
 Storage: `src/lib/soilStore.ts`, Neon table `soil_tests` (created on first use) or in memory, same rules as section 13.2.
 
@@ -349,15 +352,19 @@ Storage: `src/lib/photoStore.ts`, Neon table `photo_cases` (photos as base64 in 
 
 ### 13.5 Records that update the score card
 
-Added 28 December 2026 at the project owner's request. Saving a record in one of the three tabs earns the matching activities by itself; removing it takes the points back. Weights and points are unchanged.
+Added 28 December 2026 at the project owner's request. Saving a record in another tab earns the matching activities by itself; removing it takes the points back. Weights and points are unchanged.
 
 | Record | Counts when | Activities earned | Points |
 |---|---|---|---:|
 | Soil test (`/soil`) | Any soil test is saved for the plot | Complete a soil test (10), record pH and nutrient results (15), record the soil-based fertiliser recommendation (10; the app works it out from the test) | 35 |
 | Crop & yield (`/crop`) | The score card's own season (`currentSeason` in `scorecard.ts`) has a yield; other seasons do not count | Record harvest yield | 10 |
-| Plant photos (`/photos`) | Any photo case is sent, reviewed or not | Field biodiversity observation | 5 |
+| Plant health (`/photos`) | Any photo case is sent, reviewed or not | Field biodiversity observation | 5 |
+| Fertiliser used (`/fertiliser`) | There is a soil test, and the season's nitrogen is within 10% of the recommended rate | Follow the recommended application rate | 15 |
+| Straw (`/straw`) | Any straw record; the 15 points need a method other than burning | Recycle straw (15), record method and quantity (5) | 20 |
+| Income (`/income`) | The season's income and costs are saved | Record farm income | 10 |
+| Water quality (`/water`) | Any water-quality check this season | Water-quality observation | 5 |
 
-The other 50 points (following the rate, straw, income, water quality) have no record page and stay as hand ticks. An activity that has a record page can still be ticked by hand when no record exists; once a record earns it, the box is ticked, locked and labelled "Automatic", with the date or yield it came from.
+All 100 points can now come from records. When a record shows the opposite (nitrogen off the rate, or burned straw), the activity is locked at 0 with the reason. An activity can still be ticked by hand when no record exists; once a record earns it, the box is ticked, locked and labelled "Automatic", with the date or yield it came from.
 
 - The link is `record` on each activity in `scorecard.ts`. `earnedByRecords()` in `src/lib/recordScore.ts` turns the saved records into activity IDs, and `score.ts` still does all the maths.
 - `src/app/page.tsx` reads the records on every visit. Each save or remove action also revalidates `/`, and a score card left open reads the records again when the officer comes back to it.
@@ -371,3 +378,41 @@ The other 50 points (following the rate, straw, income, water quality) have no r
 A soil test or crop season can carry one report file: PDF, JPEG, PNG or WebP, up to 3 MB. The browser shrinks photos first. The server checks the size and the file's first bytes (`src/lib/report.ts`), not its name. The app does **not** read numbers from the file, so the typed values are still required and a file alone earns no points.
 
 Stored as base64 in nullable `report_name`, `report_mime` and `report_data` columns, added to the existing tables on first use (`ADD COLUMN IF NOT EXISTS`); fine for a prototype, move to Vercel Blob before real use. Lists load only the file name. `/report/<soil|crop>/<id>` sends the file as a download, to the signed-in officer only. Saving a season again without a file keeps the earlier one.
+
+## 14. Season records
+
+Added 28 December 2026. The project owner chose items 1 to 16 and 25 to 28 from the data list; items 17 to 24 are for later and are not built. Everything belongs to the one fictional plot and the score card's own season.
+
+| Tab | Records | What it works out |
+|---|---|---|
+| Field (`/field`) | Field history, land preparation, seed and planting, the ten DOA Rice Checks (each "no" needs a corrective action) | Checks met, open actions, seed rate against DOA |
+| Soil test (`/soil`) | CEC, organic carbon, total N, salinity; lime and organic matter applied | Organic matter to add |
+| Fertiliser (`/fertiliser`) | Products applied, leaf colour chart, nitrogen check plot | Used against recommended, DOA schedule with dates, grain per kg N and P, extra grain per kg N |
+| Water (`/water`) | Water level (field water tube), season totals, water quality | Irrigate or keep flooded, flowering and final-drain dates, dry spells, litres per kg, quality flags |
+| Plant health (`/photos`) | Pest, disease and weed checks; pesticide use | – |
+| Crop & yield (`/crop`) | Harvest and mill delivery | – |
+| Straw & carbon (`/straw`) | Straw management | Greenhouse gas estimate, records a carbon project would ask for |
+| Income (`/income`) | Sales, subsidies, costs | Net income, cost per tonne |
+
+The score card's "This season at a glance" panel shows one figure and the number of records for each tab. It gives no points.
+
+### 14.1 How it is built
+
+- **One config:** `src/data/records.ts` lists every kind of record, its fields, limits, options and EN/BM labels. A new field is a change there only.
+- **One form, one action, one table:** `RecordForms.tsx`, `src/app/records/actions.ts` (checks the sign-in itself) and `src/lib/recordStore.ts` (Neon table `field_records`, created on first use, or in memory). `parseRecord()` in `src/lib/records.ts` checks every value before it is stored.
+- A **single** record is replaced when saved again (a partial unique index enforces it); a **log** keeps many entries.
+- No field asks for a person's name, IC number, phone or location. "Applied by" on pesticide use is a type of operator.
+
+### 14.2 Calculations
+
+`src/lib/indicators.ts` holds pure functions; every factor is in `src/data/agronomy.ts` with its source. Main rules:
+
+- Fertiliser is averaged over the whole plot. The score looks at nitrogen only; the page also names P or K that is short.
+- A dry spell counts only when readings show water below the surface for 3 days or more, before the final drain.
+- Flowering is estimated as 30 days before the expected harvest.
+
+### 14.3 Greenhouse gas estimate
+
+IPCC 2019 Refinement, Tier 1, Southeast Asia: methane = 1.22 kg/ha/day × water during the season × water before the season × organic matter × days, plus nitrous oxide from fertiliser N, carbon dioxide from urea, and straw burning. The saving against a field kept flooded has 15% taken off for uncertainty, as Gold Standard does for default factors. Missing records are replaced by a stated assumption (continuous flooding when there are no water levels).
+
+It is **an estimate, not a measurement and not a carbon credit**, and the page says so. Credits need a registered project (for example Verra VM0051 or the Gold Standard rice methodology), baseline seasons, grouped farms and an independent verifier. The methane factors were checked against published summaries; the burning, urea and nitrous oxide defaults should be checked against the IPCC tables before anyone relies on them.

@@ -15,10 +15,13 @@ import { expectedHarvestDate, sortSeasons, yieldChange, type FieldError, type Se
 import { fill, type Key } from "@/i18n/dictionary";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { currentSeason } from "@/data/scorecard";
+import type { FieldRecord } from "@/lib/records";
 import PageHero from "./PageHero";
+import RecordForms from "./RecordForms";
 import ReportField from "./ReportField";
 import ScoreCardLink from "./ScoreCardLink";
 import { YieldChart } from "./Infographics";
+import TableScroll from "./TableScroll";
 
 const initial: SaveSeasonState = { status: "idle", errors: [] };
 
@@ -35,9 +38,11 @@ const signed = (n: number, digits: number) => `${n > 0 ? "+" : n < 0 ? "−" : "
 
 export default function CropRecord({
   seasons,
+  records,
   persistent,
 }: {
   seasons: Season[] | null;
+  records: FieldRecord[] | null;
   persistent: boolean;
 }) {
   const { t, pick } = useLanguage();
@@ -245,7 +250,7 @@ export default function CropRecord({
         ) : seasons.length === 0 ? (
           <p data-testid="crop-none">{t("cropNone")}</p>
         ) : (
-          <div className="table-scroll">
+          <TableScroll>
             <table className="crop-table" data-testid="crop-table">
               <thead>
                 <tr>
@@ -283,9 +288,11 @@ export default function CropRecord({
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
         )}
       </section>
+
+      <RecordForms tab="crop" records={records} />
 
       <footer className="footer">
         <p>{t("cropFoot")}</p>

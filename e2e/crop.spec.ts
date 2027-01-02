@@ -31,7 +31,7 @@ test("record two seasons and see whether yield went up or down", async ({ page }
   test.skip(info.project.name === "phone", "saves to the shared demo plot; laptop only");
   const base = 2015;
   await signIn(page);
-  await page.getByRole("link", { name: "Crop & yield" }).click();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Crop & yield" }).click();
   await expect(page.getByRole("heading", { name: "Crop record and yield" })).toBeVisible();
 
   // Expected harvest fills itself from sowing date and variety.

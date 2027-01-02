@@ -16,6 +16,7 @@ Run this on every Vercel preview before merging to `main`, and a shorter pass (c
 | 5 | Reset and reload | With no saved records, Reset returns 0 / 100; tick something, reload, and it is back to 0 / 100 |
 | 5a | Print summary | Tick a few activities and press "Print summary": the print preview shows one A4 page with the farmer, ticked activities, subtotals, total, band and demo note, and no buttons. "Save as PDF" works. Cancel returns to the card with your ticks |
 | 5b | Automatic score | Save a soil test with a PDF attached: the score card gains 35 with "Automatic" under three activities. Send a plant photo: +5. Save Main season 2026 with a yield: +10. The PDF downloads from the soil page. Remove the three records: the points go |
+| 5c | Season records | With a soil test saved, record 120 kg of urea on the Fertiliser tab: the score card shows "Follow the recommended application rate" locked at 0 with the percentage. Record burned straw: 5 points and no recycling points; change it to "Worked into the soil": 20. The Straw & carbon tab says the figure is an estimate, not a credit. Remove the records |
 | 6 | Not-found page | `/no-such-page` shows "Page not found" with a link back, no code on screen |
 | 6a | Sign out | Sign out returns to "Sign in"; opening the URL again stays on "Sign in" |
 | 7 | No errors | Browser console (Cmd+Option+I or Ctrl+Shift+I) shows no red errors |

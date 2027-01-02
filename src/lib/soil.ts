@@ -1,22 +1,25 @@
 /**
  * Soil test advice: fertiliser rate and liming (ARCHITECTURE.md section 13.3).
- * Pure functions; every rate comes from src/data/soil.ts, which is DRAFT.
+ * Pure functions; every rate comes from src/data/soil.ts.
  */
 
 import {
   BAG_KG,
-  baseNeed,
-  classFactor,
   fertilisers,
   HA_PER_RELONG,
   inputLimits,
   limeBands,
+  schedule,
+  scheduleDays,
   soilClasses,
   TARGET_PH,
+  type FertiliserId,
   type Nutrient,
+  type PlantingMethod,
+  type ScheduleLine,
   type SoilClass,
 } from "@/data/soil";
-import { isIsoDate } from "@/lib/crop";
+import { addDays, isIsoDate } from "@/lib/crop";
 
 export type SoilTest = {
   id: number;
@@ -52,7 +55,7 @@ export function phStatus(pH: number): PhStatus {
   return "target";
 }
 
-/** GML in t/ha for a soil pH; 0 when pH is at or above the target minimum. */
+/** GML in t/ha for a soil pH; 0 at pH 5.0 or above. */
 export function limeRate(pH: number): number {
   for (const band of limeBands) if (pH < band.below) return band.tPerHa;
   return 0;
@@ -60,43 +63,67 @@ export function limeRate(pH: number): number {
 
 export type NutrientNeed = Record<Nutrient, number> & { pClass: SoilClass; kClass: SoilClass };
 
-/** Nutrient need in kg/ha after adjusting P and K for the soil test class. */
+/** DOA schedule lines for this soil, leaving out extra P or K the soil already has plenty of. */
+export function plannedLines(test: Pick<SoilTest, "availableP" | "exchangeableK">): ScheduleLine[] {
+  const high = {
+    P: classify(test.availableP, soilClasses.P) === "high",
+    K: classify(test.exchangeableK, soilClasses.K) === "high",
+  };
+  return schedule.filter((l) => !(l.skipIfHigh && high[l.skipIfHigh]));
+}
+
+/** kg of each nutrient in a list of products. */
+export function nutrientsIn(lines: readonly { product: FertiliserId; kgPerHa: number }[]): Record<Nutrient, number> {
+  const sum = { N: 0, P2O5: 0, K2O: 0 };
+  for (const l of lines) {
+    const f = fertilisers[l.product];
+    sum.N += l.kgPerHa * f.N;
+    sum.P2O5 += l.kgPerHa * f.P2O5;
+    sum.K2O += l.kgPerHa * f.K2O;
+  }
+  return sum;
+}
+
+/** Nutrients the recommended schedule supplies, whole kg/ha. */
 export function nutrientNeed(test: Pick<SoilTest, "availableP" | "exchangeableK">): NutrientNeed {
-  const pClass = classify(test.availableP, soilClasses.P);
-  const kClass = classify(test.exchangeableK, soilClasses.K);
+  const sum = nutrientsIn(plannedLines(test));
   return {
-    N: baseNeed.N,
-    P2O5: Math.round(baseNeed.P2O5 * classFactor[pClass]),
-    K2O: Math.round(baseNeed.K2O * classFactor[kClass]),
-    pClass,
-    kClass,
+    N: Math.round(sum.N),
+    P2O5: Math.round(sum.P2O5),
+    K2O: Math.round(sum.K2O),
+    pClass: classify(test.availableP, soilClasses.P),
+    kClass: classify(test.exchangeableK, soilClasses.K),
   };
 }
 
-export type ProductLine = { id: keyof typeof fertilisers; kgPerHa: number; bagsPerHa: number; kgPerRelong: number };
+export type ProductLine = { id: FertiliserId; kgPerHa: number; bagsPerHa: number; kgPerRelong: number };
 
-const roundTo = (n: number, step: number) => Math.round(n / step) * step;
-
-function line(id: keyof typeof fertilisers, kg: number): ProductLine {
-  const kgPerHa = roundTo(kg, 5);
-  return {
+/** Season total of each product in the schedule. */
+export function productPlan(lines: readonly ScheduleLine[]): ProductLine[] {
+  const totals = new Map<FertiliserId, number>();
+  for (const l of lines) totals.set(l.product, (totals.get(l.product) ?? 0) + l.kgPerHa);
+  return [...totals].map(([id, kgPerHa]) => ({
     id,
     kgPerHa,
     bagsPerHa: Math.round((kgPerHa / BAG_KG) * 10) / 10,
     kgPerRelong: Math.round(kgPerHa * HA_PER_RELONG),
-  };
+  }));
 }
 
-/**
- * Turns a nutrient need into products: compound fertiliser to cover P2O5,
- * then urea for the rest of N and MOP for the rest of K2O.
- */
-export function productPlan(need: Record<Nutrient, number>): ProductLine[] {
-  const c = fertilisers.compound;
-  const compoundKg = need.P2O5 / c.P2O5;
-  const ureaKg = Math.max(0, (need.N - compoundKg * c.N) / fertilisers.urea.N);
-  const mopKg = Math.max(0, (need.K2O - compoundKg * c.K2O) / fertilisers.mop.K2O);
-  return [line("compound", compoundKg), line("urea", ureaKg), line("mop", mopKg)];
+export type StageRow = ScheduleLine & { days: [number, number]; from: string | null; to: string | null };
+
+/** The schedule with its day window, and dates when the planting date is known. */
+export function stagePlan(
+  lines: readonly ScheduleLine[],
+  method: PlantingMethod,
+  maturityDays: number,
+  plantedOn: string | null,
+): StageRow[] {
+  const group = maturityDays <= 105 ? 0 : maturityDays <= 115 ? 1 : 2;
+  return lines.map((l) => {
+    const days = scheduleDays[method][l.stage][group];
+    return { ...l, days, from: plantedOn && addDays(plantedOn, days[0]), to: plantedOn && addDays(plantedOn, days[1]) };
+  });
 }
 
 export type SoilAdvice = {
@@ -108,7 +135,7 @@ export type SoilAdvice = {
 
 export function soilAdvice(test: Pick<SoilTest, "pH" | "availableP" | "exchangeableK">): SoilAdvice {
   const need = nutrientNeed(test);
-  return { phStatus: phStatus(test.pH), limeTPerHa: limeRate(test.pH), need, products: productPlan(need) };
+  return { phStatus: phStatus(test.pH), limeTPerHa: limeRate(test.pH), need, products: productPlan(plannedLines(test)) };
 }
 
 function num(raw: unknown, limits: { min: number; max: number }, required: boolean): number | null | undefined {

@@ -2,15 +2,19 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import { removeSoilTest, saveSoilTest, type SaveSoilState } from "@/app/soil/actions";
-import { BAG_KG, fertilisers, HA_PER_RELONG, inputLimits, SOIL_RATES_DRAFT, TARGET_PH } from "@/data/soil";
+import { BAG_KG, DOA_PH, fertilisers, HA_PER_RELONG, inputLimits, SOIL_RATES_DRAFT, TARGET_PH } from "@/data/soil";
 import { soilAdvice, type SoilField, type SoilTest } from "@/lib/soil";
 import { fill, type Key } from "@/i18n/dictionary";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { SoilClass } from "@/data/soil";
+import { latest as latestRecord, type FieldRecord } from "@/lib/records";
+import { organicMatterRate } from "@/data/agronomy";
 import PageHero from "./PageHero";
+import RecordForms from "./RecordForms";
 import ReportField from "./ReportField";
 import ScoreCardLink from "./ScoreCardLink";
 import { NutrientBars, PhScale } from "./Infographics";
+import TableScroll from "./TableScroll";
 
 const initial: SaveSoilState = { status: "idle", errors: [] };
 
@@ -59,13 +63,22 @@ function NumberField({
   );
 }
 
-export default function SoilTestView({ tests, persistent }: { tests: SoilTest[] | null; persistent: boolean }) {
+export default function SoilTestView({
+  tests,
+  records,
+  persistent,
+}: {
+  tests: SoilTest[] | null;
+  records: FieldRecord[] | null;
+  persistent: boolean;
+}) {
   const { t } = useLanguage();
   const [state, action, pending] = useActionState(saveSoilTest, initial);
   const statusRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (state.status !== "idle") statusRef.current?.focus();
   }, [state]);
+  const cec = records && (latestRecord(records, "soil_extra")?.cec as number | undefined);
   const has = (f: SoilField) => state.errors.includes(f);
 
   const latest = tests && tests.length > 0 ? tests[0] : null;
@@ -104,6 +117,10 @@ export default function SoilTestView({ tests, persistent }: { tests: SoilTest[] 
                   : t("soilLimeNo")}
               </p>
             </div>
+            <p className="crop-note">{fill(t("soilDoaPh"), DOA_PH)}</p>
+            {typeof cec === "number" && (
+              <p data-testid="organic-matter">{fill(t("soilOrganicAdvice"), { cec, t: organicMatterRate(cec) })}</p>
+            )}
             <PhScale ph={latest.pH} min={TARGET_PH.min} max={TARGET_PH.max} label={t("phTargetLabel")} />
             <NutrientBars
               unit={t("soilKgHa")}
@@ -115,7 +132,7 @@ export default function SoilTestView({ tests, persistent }: { tests: SoilTest[] 
             />
 
             <div className="soil-tables">
-              <div className="table-scroll">
+              <TableScroll>
                 <table className="crop-table" data-testid="soil-need">
                   <caption>{t("soilNeedTitle")}</caption>
                   <thead>
@@ -131,8 +148,8 @@ export default function SoilTestView({ tests, persistent }: { tests: SoilTest[] 
                     <tr><th scope="row">K₂O</th><td>{t(classKey[advice.need.kClass])}</td><td className="num">{advice.need.K2O}</td></tr>
                   </tbody>
                 </table>
-              </div>
-              <div className="table-scroll">
+              </TableScroll>
+              <TableScroll>
                 <table className="crop-table" data-testid="soil-products">
                   <caption>{t("soilProductsTitle")}</caption>
                   <thead>
@@ -154,7 +171,7 @@ export default function SoilTestView({ tests, persistent }: { tests: SoilTest[] 
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </TableScroll>
             </div>
             <p className="crop-note">{t("soilSplitNote")}</p>
           </>
@@ -213,7 +230,7 @@ export default function SoilTestView({ tests, persistent }: { tests: SoilTest[] 
         tests.length > 0 && (
           <section className="crop-list" aria-labelledby="soil-list-title">
             <h2 id="soil-list-title">{t("soilHistoryTitle")}</h2>
-            <div className="table-scroll">
+            <TableScroll>
               <table className="crop-table" data-testid="soil-table">
                 <thead>
                   <tr>
@@ -247,10 +264,12 @@ export default function SoilTestView({ tests, persistent }: { tests: SoilTest[] 
                   ))}
                 </tbody>
               </table>
-            </div>
+            </TableScroll>
           </section>
         )
       )}
+
+      <RecordForms tab="soil" records={records} />
 
       <footer className="footer">
         <p>{t("cropFoot")}</p>

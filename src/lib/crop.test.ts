@@ -8,6 +8,7 @@ const season = (over: Partial<Season>): Season => ({
   seasonType: "main",
   year: 2025,
   sowingDate: "2025-09-01",
+  reportName: null,
   variety: "MR297",
   expectedHarvest: "2025-12-23",
   yieldTHa: 5,

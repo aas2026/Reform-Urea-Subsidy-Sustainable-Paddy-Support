@@ -19,6 +19,7 @@ export default function HowScoreWorks() {
       <div className="how-body">
         <ol>
           <li>{t("howEarn")}</li>
+          <li>{t("howRecords")}</li>
           <li>{fill(t("howSum"), { count: categories.length, max })}</li>
           <li>{t("howSource")}</li>
         </ol>

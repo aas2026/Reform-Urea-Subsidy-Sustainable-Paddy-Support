@@ -395,6 +395,11 @@ h1 { margin: 4px 0 0; font-size: 1.6rem; }
 .soil-tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 12px; }
 .crop-table caption { text-align: left; font-weight: 700; padding-bottom: 6px; }
 
+.record-note { margin: 4px 2px 0; font-size: 0.8rem; color: var(--muted); }
+.record-note.found { color: #1b5e20; font-weight: 600; }
+.score-link, .report-link { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; color: #1b5e20; font-weight: 600; }
+.report-link { max-width: 14rem; overflow-wrap: anywhere; white-space: normal; }
+
 /* plant and root photo cases (ARCHITECTURE.md section 13.4) */
 .field textarea {
   width: 100%; padding: 12px; font-size: 16px; border: 1px solid #6f7f72; border-radius: 8px;

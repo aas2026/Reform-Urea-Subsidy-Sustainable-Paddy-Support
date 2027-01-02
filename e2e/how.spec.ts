@@ -1,11 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { DEMO_SESSION_VALUE, SESSION_COOKIE } from "../src/lib/auth";
+import { cardReady } from "./ready";
 
 // ARCHITECTURE.md section 5.2: the "How the score works" panel, in EN and BM.
 
 test.beforeEach(async ({ page, baseURL }) => {
   await page.context().addCookies([{ name: SESSION_COOKIE, value: DEMO_SESSION_VALUE, url: baseURL! }]);
   await page.goto("/");
+  await cardReady(page);
 });
 
 test("panel is closed at first and opens to explain the score", async ({ page }) => {

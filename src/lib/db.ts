@@ -5,8 +5,8 @@
  * string comes from the DATABASE_URL environment variable, which is set in
  * Vercel (and in a local, git-ignored .env file). It is never committed.
  *
- * Nothing in the app reads or writes the database yet; see
- * docs/ARCHITECTURE.md section 6.1 before adding a feature that does.
+ * Used by cropStore.ts, soilStore.ts and photoStore.ts; see
+ * docs/ARCHITECTURE.md sections 6.1 and 13.2 before adding another.
  */
 import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
 

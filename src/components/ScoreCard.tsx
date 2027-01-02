@@ -1,22 +1,34 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
-import { categories, farmer, DEMO_DEFAULTS } from "@/data/scorecard";
+import { useEffect, useMemo, useRef } from "react";
+import { useRouter } from "next/navigation";
+import { categories, farmer, DEMO_DEFAULTS, type Activity } from "@/data/scorecard";
 import { categorySubtotal, maxScore, ratingBand, totalScore } from "@/lib/score";
-import { bandLabelKey } from "@/i18n/dictionary";
+import { earnedByRecords, NO_RECORDS, type ScoreRecords } from "@/lib/recordScore";
+import { bandLabelKey, fill, type Key } from "@/i18n/dictionary";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import AppBar from "./AppBar";
 import CategoryIcon from "./CategoryIcon";
 import PaddyScene from "./PaddyScene";
 import ScoreBreakdown from "./ScoreBreakdown";
+import { dropHandTicks, setHandTicks, toggleHandTick, useHandTicks } from "./handTicks";
 import { useTilt } from "./useTilt";
 import HowScoreWorks from "./HowScoreWorks";
 import PrintButton from "./PrintButton";
 import PrintSummary from "./PrintSummary";
 
-export default function ScoreCard() {
+const waitingKey = { soil: "recordWaitSoil", yield: "recordWaitYield", photos: "recordWaitPhotos" } as const satisfies Record<string, Key>;
+const earnedKey = { soil: "recordFromSoil", yield: "recordFromYield", photos: "recordFromPhotos" } as const satisfies Record<string, Key>;
+
+/** `records` comes from the soil, crop and photo pages; null means it could not be loaded. */
+export default function ScoreCard({ records }: { records: ScoreRecords | null }) {
   const { t, pick } = useLanguage();
-  const [checked, setChecked] = useState<Set<string>>(() => new Set());
+  const router = useRouter();
+  const ticked = useHandTicks();
+  const found = records ?? NO_RECORDS;
+  const auto = useMemo(() => earnedByRecords(records ?? NO_RECORDS), [records]);
+  useEffect(() => dropHandTicks(auto), [auto]);
+  // Saved records and hand ticks together; score.ts turns them into points.
+  const checked = useMemo(() => new Set([...auto, ...ticked]), [auto, ticked]);
 
   const total = useMemo(() => totalScore(categories, checked), [checked]);
   const max = maxScore(categories);
@@ -26,18 +38,20 @@ export default function ScoreCard() {
   const hero = useRef<HTMLElement>(null);
   useTilt(hero, ".total", 10);
 
-  function toggle(id: string) {
-    setChecked((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+  // Records may be saved in another tab or on another device: read them again on return.
+  useEffect(() => {
+    const onVisible = () => document.visibilityState === "visible" && router.refresh();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [router]);
+
+  function recordNote(a: Activity): string | null {
+    if (!a.record) return null;
+    const value = found[a.record];
+    return value === null ? t(waitingKey[a.record]) : fill(t(earnedKey[a.record]), { value });
   }
 
   return (
-    <>
-    <AppBar />
     <main className="page">
       <header className="hero" ref={hero}>
         <PaddyScene growth={total / max} />
@@ -99,6 +113,10 @@ export default function ScoreCard() {
         </p>
       )}
 
+      {records === null && (
+        <p className="auth-error" role="alert" data-testid="records-error">{t("recordsError")}</p>
+      )}
+
       <ScoreBreakdown checked={checked} />
 
       <HowScoreWorks />
@@ -134,14 +152,18 @@ export default function ScoreCard() {
                 </p>
               )}
               <ul>
-                {c.activities.map((a) => (
+                {c.activities.map((a) => {
+                  const note = recordNote(a);
+                  return (
                   <li key={a.id}>
                     <label className={checked.has(a.id) ? "tile on" : "tile"}>
                       <span className="tick">
                         <input
                           type="checkbox"
                           checked={checked.has(a.id)}
-                          onChange={() => toggle(a.id)}
+                          disabled={auto.has(a.id)}
+                          aria-describedby={note ? `record-${a.id}` : undefined}
+                          onChange={() => toggleHandTick(a.id)}
                         />
                         <svg viewBox="0 0 18 20" aria-hidden="true" focusable="false">
                           <path d="M9 19V8M9 11C6 10 4 7 4 4c3 1 5 3 5 7zm0 2c3-1 5-4 5-7-3 1-5 3-5 7z" />
@@ -156,8 +178,18 @@ export default function ScoreCard() {
                         <span className="sr-only"> {t("points")}</span>
                       </span>
                     </label>
+                    {note && (
+                      <p
+                        id={`record-${a.id}`}
+                        className={auto.has(a.id) ? "record-note found" : "record-note"}
+                        data-testid={`record-${a.id}`}
+                      >
+                        {note}
+                      </p>
+                    )}
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             </fieldset>
           );
@@ -166,7 +198,7 @@ export default function ScoreCard() {
 
       <footer className="footer">
         <div className="footer-actions">
-          <button type="button" className="reset" onClick={() => setChecked(new Set())}>
+          <button type="button" className="reset" onClick={() => setHandTicks(new Set())}>
             {t("reset")}
           </button>
           <PrintButton />
@@ -176,6 +208,5 @@ export default function ScoreCard() {
 
       <PrintSummary checked={checked} total={total} max={max} band={band} />
     </main>
-    </>
   );
 }

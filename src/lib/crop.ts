@@ -24,9 +24,11 @@ export type Season = {
   expectedHarvest: string;
   /** Tonnes per hectare, or null if not harvested yet. */
   yieldTHa: number | null;
+  /** File name of the attached report, if any. */
+  reportName: string | null;
 };
 
-export type SeasonInput = Omit<Season, "id">;
+export type SeasonInput = Omit<Season, "id" | "reportName">;
 
 export type FieldError =
   | "seasonType"
@@ -35,7 +37,8 @@ export type FieldError =
   | "variety"
   | "expectedHarvest"
   | "harvestBeforeSowing"
-  | "yield";
+  | "yield"
+  | "report";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 

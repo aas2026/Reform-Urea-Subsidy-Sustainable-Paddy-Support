@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { DEMO_SESSION_VALUE, SESSION_COOKIE } from "../src/lib/auth";
+import { cardReady } from "./ready";
 
 // ARCHITECTURE.md section 7: "Print summary" uses the browser's print window and an
 // @media print stylesheet. No server code, nothing stored or sent.
@@ -17,6 +18,7 @@ test("print summary is not on screen and the button opens the print window", asy
     };
   });
   await page.goto("/");
+  await cardReady(page);
   await expect(page.getByTestId("print-summary")).toHaveCount(0);
 
   const button = page.getByRole("button", { name: "Print summary" });
@@ -33,6 +35,7 @@ test("print summary is not on screen and the button opens the print window", asy
 
 test("printout shows the case, ticked activities, subtotals, total, band and notes", async ({ page }) => {
   await page.goto("/");
+  await cardReady(page);
   await page.getByLabel("Complete a soil test").check();
   await page.getByLabel("Recycle paddy straw using an agreed method").check();
   await page.getByLabel("Record harvest yield in t/ha").check();
@@ -65,6 +68,7 @@ test("printout shows the case, ticked activities, subtotals, total, band and not
 test("printout follows the language and fits one A4 page", async ({ page, browserName }) => {
   test.skip(browserName !== "chromium", "PDF output is Chromium only");
   await page.goto("/");
+  await cardReady(page);
   for (const box of await page.getByRole("checkbox").all()) await box.check();
   await page.getByRole("button", { name: "BM, Bahasa Melayu" }).click();
   await page.emulateMedia({ media: "print" });
@@ -91,6 +95,7 @@ test("explains when the browser cannot print", async ({ page }) => {
     (window as unknown as { print: unknown }).print = undefined;
   });
   await page.goto("/");
+  await cardReady(page);
   await expect(page.getByTestId("print-alert")).toBeEmpty();
   await page.getByRole("button", { name: "Print summary" }).click();
   await expect(page.getByTestId("print-alert")).toHaveRole("alert");

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { DEMO_SESSION_VALUE, SESSION_COOKIE } from "../src/lib/auth";
+import { cardReady } from "./ready";
 
 // One test per row of the Acceptance Criteria table in BRIEF.md, run as the signed-in demo officer.
 // Sign-in, sign-out and language tests are in auth.spec.ts and language.spec.ts.
@@ -10,6 +11,7 @@ const soilHealth = (page: Page) => page.getByTestId("subtotal-soil-health");
 test.beforeEach(async ({ page, baseURL }) => {
   await page.context().addCookies([{ name: SESSION_COOKIE, value: DEMO_SESSION_VALUE, url: baseURL! }]);
   await page.goto("/");
+  await cardReady(page);
 });
 
 test("opens with the sample case, five categories and 0/100", async ({ page }) => {

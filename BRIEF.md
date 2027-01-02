@@ -35,6 +35,7 @@ Agreed next (build order and details in `docs/ARCHITECTURE.md` section 12):
 8. **Explain how the score works.** A panel a reviewer can open to see how points, subtotals, the total and the band are worked out (section 5.2).
 9. **Show the slide's field guidance.** Under Soil health, the target soil pH of 5.3 to 6.1; under Straw recycling, no open burning. This is guidance text only and earns no points (section 4.1).
 10. **Print a one-page summary** using the browser's print, with no server code (built 4 December 2026, section 7.1).
+11. **Update the score from saved records.** A soil test, this season's yield or a plant photo case earns its matching activities by itself (section 13.5). Soil tests and seasons can carry a report file (section 13.6).
 
 ## Scoring
 

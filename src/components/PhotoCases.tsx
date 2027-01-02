@@ -7,24 +7,10 @@ import type { PhotoCase } from "@/lib/photo";
 import { fill, type Key } from "@/i18n/dictionary";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import PageHero from "./PageHero";
+import { resizeImage } from "./resizeImage";
+import ScoreCardLink from "./ScoreCardLink";
 
 const likelihoodKey: Record<string, Key> = { low: "soilClassLow", medium: "soilClassMedium", high: "soilClassHigh" };
-
-/** Shrinks a photo to RESIZE_TO_PX on its longest side and re-encodes it as JPEG. */
-async function resize(file: File): Promise<File> {
-  try {
-    const bitmap = await createImageBitmap(file);
-    const scale = Math.min(1, RESIZE_TO_PX / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.8));
-    return blob ? new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }) : file;
-  } catch {
-    return file; // the server checks type and size
-  }
-}
 
 function ReviewForm({ c }: { c: PhotoCase }) {
   const { t } = useLanguage();
@@ -151,7 +137,7 @@ export default function PhotoCases({
 
   async function onFiles(list: FileList | null) {
     const files = Array.from(list ?? []).slice(0, MAX_PHOTOS);
-    setPhotos(await Promise.all(files.map(resize)));
+    setPhotos(await Promise.all(files.map((f) => resizeImage(f, RESIZE_TO_PX))));
   }
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -175,6 +161,7 @@ export default function PhotoCases({
         <div ref={statusRef} tabIndex={-1} aria-live="polite">
           {pending && <p className="crop-note" role="status">{t("photoSending")}</p>}
           {!pending && state.status === "saved" && <p className="crop-saved" role="status">{t("photoSaved")}</p>}
+          {!pending && state.status === "saved" && <ScoreCardLink />}
           {!pending && state.status === "error" && (
             <div className="auth-error" role="alert" data-testid="photo-errors">
               {state.failed ? (

@@ -14,7 +14,7 @@ A field officer signs in, ticks the sustainable-practice activities a farmer com
 Browser (field officer, laptop or phone)
   /sign-in         SignInForm: demo officer email or staff ID + password
   /                AppBar (who is signed in, EN/BM switch, sign out) + ScoreCard
-    ScoreCard      client component; keeps the ticked activity IDs in memory
+    ScoreCard      client component; hand ticks in memory plus activities earned by saved records (section 13.5)
                    PaddyScene, score gauge, ScoreBreakdown and category rings (section 7.2)
       reads        src/data/scorecard.ts   typed config: sample case, 5 categories, 10 activities (EN + BM)
       calls        src/lib/score.ts        pure functions: subtotal, total, validate
@@ -44,9 +44,9 @@ The app is **connected to a Neon Postgres database but does not use it yet**: no
 |---|---|
 | Show the sample farmer, plot ID and season | A fictional `farmer` object in `scorecard.ts`, shown at the top of the page |
 | Group checkboxes under the five categories, with points beside each | One `<fieldset>` per category, one labelled checkbox per activity, showing earned / available points |
-| Update the score immediately | React state holds the set of ticked IDs. Each render calls `score.ts` for every subtotal and the total |
+| Update the score immediately | The set of ticked IDs (hand ticks plus activities earned by saved records, section 13.5) lives in the browser. Each render calls `score.ts` for every subtotal and the total |
 | Unchecking removes its points | The score is always recalculated from the current selection. Nothing is added or subtracted step by step |
-| Reset clears everything; reload starts at 0 | Reset empties the set. Nothing is saved, so a reload also returns 0/100 |
+| Reset clears everything; reload starts at 0 | Reset empties the hand ticks, and they are not saved, so a reload clears them too. Points from saved records stay until the record is removed (section 13.5); with no records both return 0/100 |
 | Readable on a phone | One-column layout below 480px; every control (rows, buttons, language switch) at least 44px; muted text about 7:1 contrast for outdoor reading; tested at phone size (section 9.1) |
 | *Added after the brief:* officers sign in | Demo sign-in with one fictional account; no database (section 6) |
 | *Added after the brief:* Bahasa Melayu | Every label in EN and BM; switch on sign-in and in the app bar; ticks stay when switching |
@@ -61,7 +61,7 @@ The whole score card is one typed configuration file, `src/data/scorecard.ts`.
 
 ```ts
 type Bilingual = { en: string; ms: string };
-type Activity = { id: string; label: Bilingual; points: number };
+type Activity = { id: string; label: Bilingual; points: number; record?: "soil" | "yield" | "photos" };
 type Category = { id: string; name: Bilingual; weight: number; activities: Activity[]; guidance?: Bilingual };
 ```
 
@@ -210,7 +210,7 @@ Added 4 December 2026 at the project owner's request ("more 3D, interactive, fri
 
 ## 8. Out of scope (from BRIEF.md)
 
-Real accounts (registration, password reset, roles), shared records, evidence uploads, multi-plot reporting, integration with government systems, eligibility decisions and subsidy payments.
+Real accounts (registration, password reset, roles), shared records, evidence uploads (except the prototype photo cases and report files, sections 13.4 and 13.6), multi-plot reporting, integration with government systems, eligibility decisions and subsidy payments.
 
 Each of these would add a server, a database and personal data. Adding any of them is a new ticket, and this page gets updated first.
 
@@ -281,6 +281,7 @@ Each ticket is a GitHub Issue (listed with links in `docs/TICKETS.md`), names th
 | 9 | Crop record and yield comparison (prototype phase 1) | 13 | Built 9 December 2026 at the project owner's request; fictional plot only |
 | 10 | Soil test, fertiliser rate and liming advice (prototype phase 2) | 13.3 | Built 9 December 2026 with **placeholder** rates; needs the MARDI/DOA tables |
 | 11 | Plant and root photo reading with officer IPM advice (prototype phase 3) | 13.4 | Built 9 December 2026; owner chose AI reading and will add the API key |
+| 12 | Score card updates itself from the soil, photo and crop records; report files on soil and crop | 13.5, 13.6 | Built 28 December 2026 at the project owner's request |
 
 ## 13. Soil health and crop tracking prototype
 
@@ -319,7 +320,7 @@ Only the fictional plot is stored; there are no names, IC numbers, phones or loc
 
 ### 13.3 Soil test and fertiliser advice (phase 2)
 
-Page `/soil` ("Soil test" tab). The officer types the results from a soil test report: sample date, laboratory (optional), pH, organic matter % (optional), available P (mg/kg) and exchangeable K (cmol/kg). Uploading the report itself, and reading it automatically, waits for phase 3.
+Page `/soil` ("Soil test" tab). The officer types the results from a soil test report: sample date, laboratory (optional), pH, organic matter % (optional), available P (mg/kg) and exchangeable K (cmol/kg). The report itself can be attached (section 13.6); the app does not read numbers from it.
 
 From the latest test, `soilAdvice()` in `src/lib/soil.ts` works out:
 
@@ -345,3 +346,28 @@ Without `ANTHROPIC_API_KEY` (CI, or before the key is added) cases are still sav
 **Key and cost:** create the key in the Anthropic Console with a monthly spend limit (e.g. US$20) and add it in Vercel as `ANTHROPIC_API_KEY` (Sensitive) for Preview and Production. A 4-photo case costs roughly US$0.03 at Opus 5.5 list prices ($4 / $20 per million input / output tokens).
 
 Storage: `src/lib/photoStore.ts`, Neon table `photo_cases` (photos as base64 in `jsonb`, fine for a prototype; move to Vercel Blob before real use) or in memory. Only the fictional demo plot is stored, and the form asks for no people in photos.
+
+### 13.5 Records that update the score card
+
+Added 28 December 2026 at the project owner's request. Saving a record in one of the three tabs earns the matching activities by itself; removing it takes the points back. Weights and points are unchanged.
+
+| Record | Counts when | Activities earned | Points |
+|---|---|---|---:|
+| Soil test (`/soil`) | Any soil test is saved for the plot | Complete a soil test (10), record pH and nutrient results (15), record the soil-based fertiliser recommendation (10; the app works it out from the test) | 35 |
+| Crop & yield (`/crop`) | The score card's own season (`currentSeason` in `scorecard.ts`) has a yield; other seasons do not count | Record harvest yield | 10 |
+| Plant photos (`/photos`) | Any photo case is sent, reviewed or not | Field biodiversity observation | 5 |
+
+The other 50 points (following the rate, straw, income, water quality) have no record page and stay as hand ticks. An activity that has a record page can still be ticked by hand when no record exists; once a record earns it, the box is ticked, locked and labelled "Automatic", with the date or yield it came from.
+
+- The link is `record` on each activity in `scorecard.ts`. `earnedByRecords()` in `src/lib/recordScore.ts` turns the saved records into activity IDs, and `score.ts` still does all the maths.
+- `src/app/page.tsx` reads the records on every visit. Each save or remove action also revalidates `/`, and a score card left open reads the records again when the officer comes back to it.
+- Hand ticks live in `src/components/handTicks.ts`, so visiting the other tabs does not lose them. A reload does.
+- If the records cannot be read, the page says so and scores hand ticks only.
+- Soil tests and photo cases do not carry a season, so an old one still counts until it is removed. The date is shown beside the points.
+- Browser tests that save records run last and one at a time (`records` project in `playwright.config.ts`), because they share the demo plot.
+
+### 13.6 Report files
+
+A soil test or crop season can carry one report file: PDF, JPEG, PNG or WebP, up to 3 MB. The browser shrinks photos first. The server checks the size and the file's first bytes (`src/lib/report.ts`), not its name. The app does **not** read numbers from the file, so the typed values are still required and a file alone earns no points.
+
+Stored as base64 in nullable `report_name`, `report_mime` and `report_data` columns, added to the existing tables on first use (`ADD COLUMN IF NOT EXISTS`); fine for a prototype, move to Vercel Blob before real use. Lists load only the file name. `/report/<soil|crop>/<id>` sends the file as a download, to the signed-in officer only. Saving a season again without a file keeps the earlier one.

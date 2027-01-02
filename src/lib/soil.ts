@@ -30,11 +30,13 @@ export type SoilTest = {
   availableP: number;
   /** Exchangeable K, cmol(+)/kg. */
   exchangeableK: number;
+  /** File name of the attached lab report, if any. */
+  reportName: string | null;
 };
 
-export type SoilTestInput = Omit<SoilTest, "id">;
+export type SoilTestInput = Omit<SoilTest, "id" | "reportName">;
 
-export type SoilField = "sampleDate" | "lab" | "pH" | "organicMatter" | "availableP" | "exchangeableK";
+export type SoilField = "sampleDate" | "lab" | "pH" | "organicMatter" | "availableP" | "exchangeableK" | "report";
 
 export function classify(value: number, limits: { lowBelow: number; highFrom: number }): SoilClass {
   if (value < limits.lowBelow) return "low";

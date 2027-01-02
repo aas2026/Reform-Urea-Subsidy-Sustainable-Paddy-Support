@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { DEMO_SESSION_VALUE, SESSION_COOKIE } from "../src/lib/auth";
+import { cardReady } from "./ready";
 
 // ARCHITECTURE.md sections 3, 9 and 11: the phone and accessibility pass.
 // Automated part: WCAG 2.2 A/AA rules (axe-core), 44px touch targets, keyboard only.
@@ -32,6 +33,7 @@ test("sign-in page and its error pass WCAG A/AA checks in EN and BM", async ({ p
 test("score card passes WCAG A/AA checks empty, full, with the panel open, and in BM", async ({ page, baseURL }) => {
   await signIn(page, baseURL!);
   await page.goto("/");
+  await cardReady(page);
   await expectNoAxeViolations(page);
   for (const box of await page.getByRole("checkbox").all()) await box.check();
   await page.getByText("How the score works").click();
@@ -49,6 +51,7 @@ for (const path of ["/sign-in", "/", "/no-such-page"]) {
   test(`every control on ${path} is at least 44px tall and wide`, async ({ page, baseURL }) => {
     if (path !== "/sign-in") await signIn(page, baseURL!);
     await page.goto(path);
+    if (path === "/") await cardReady(page);
     await page.evaluate(() => document.fonts.ready);
     // Checkboxes are measured by their whole row (the label is the tap target).
     const controls = page.locator(
@@ -70,6 +73,7 @@ test("on a small 360px phone nothing scrolls sideways and the app bar stays shor
   await signIn(page, baseURL!);
   await page.setViewportSize({ width: 360, height: 640 });
   await page.goto("/");
+  await cardReady(page);
   for (const lang of ["EN, English", "BM, Bahasa Melayu"]) {
     await page.getByRole("button", { name: lang }).click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -82,6 +86,7 @@ test("on a small 360px phone nothing scrolls sideways and the app bar stays shor
 test("every kind of control shows a clear focus outline", async ({ page, baseURL }) => {
   await signIn(page, baseURL!);
   await page.goto("/");
+  await cardReady(page);
   const targets = [
     page.getByRole("button", { name: "BM, Bahasa Melayu" }),
     page.getByRole("button", { name: "Sign out" }),
@@ -109,6 +114,7 @@ test("every kind of control shows a clear focus outline", async ({ page, baseURL
 test("keyboard only: tick, untick, open the panel, reset and switch language", async ({ page, baseURL }) => {
   await signIn(page, baseURL!);
   await page.goto("/");
+  await cardReady(page);
   const total = page.getByTestId("total");
 
   // Tab from the top reaches the first activity, Space ticks and unticks it.

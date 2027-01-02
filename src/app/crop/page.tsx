@@ -1,7 +1,5 @@
 import { Suspense } from "react";
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
-import { isSignedIn, SESSION_COOKIE } from "@/lib/auth";
+import { officerPage } from "@/lib/officerPage";
 import { getCropStore } from "@/lib/cropStore";
 import { DEMO_PLOT_ID } from "@/data/crop";
 import CropRecord from "@/components/CropRecord";
@@ -20,8 +18,7 @@ export default function CropPage() {
 }
 
 async function CropData() {
-  const cookieStore = await cookies();
-  if (!isSignedIn(cookieStore.get(SESSION_COOKIE)?.value)) redirect("/sign-in");
+  await officerPage();
   const store = getCropStore();
   let seasons = null;
   try {

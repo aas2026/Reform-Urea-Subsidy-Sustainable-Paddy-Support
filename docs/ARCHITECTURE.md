@@ -320,6 +320,8 @@ Code: pure logic in `src/lib/crop.ts` (tested in `crop.test.ts`), config in `src
 
 Only the fictional plot is stored; there are no names, IC numbers, phones or locations. Preview deployments use their own Neon branch (`preview`) so test entries never reach the production branch (section 6.1 rule).
 
+Pages that read records call `officerPage()` (`src/lib/officerPage.ts`) first. It waits for a real visit with `connection()`, so prefetching a tab link never starts a database call that Next.js then cancels.
+
 ### 13.3 Soil test and fertiliser advice (phase 2)
 
 Page `/soil` ("Soil test" tab). The officer types the results from a soil test report: sample date, laboratory (optional), pH, organic matter % (optional), available P (mg/kg) and exchangeable K (cmol/kg). The report itself can be attached (section 13.6); the app does not read numbers from it.

@@ -1,7 +1,5 @@
 import { Suspense } from "react";
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
-import { isSignedIn, SESSION_COOKIE } from "@/lib/auth";
+import { officerPage } from "@/lib/officerPage";
 import { getSoilStore } from "@/lib/soilStore";
 import { DEMO_PLOT_ID } from "@/data/crop";
 import SoilTestView from "@/components/SoilTestView";
@@ -20,8 +18,7 @@ export default function SoilPage() {
 }
 
 async function SoilData() {
-  const cookieStore = await cookies();
-  if (!isSignedIn(cookieStore.get(SESSION_COOKIE)?.value)) redirect("/sign-in");
+  await officerPage();
   const store = getSoilStore();
   let tests = null;
   try {

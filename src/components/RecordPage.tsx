@@ -1,8 +1,6 @@
 import { Suspense } from "react";
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
 import type { Tab } from "@/data/records";
-import { isSignedIn, SESSION_COOKIE } from "@/lib/auth";
+import { officerPage } from "@/lib/officerPage";
 import { getRecordStore } from "@/lib/recordStore";
 import { getSeasonData } from "@/lib/seasonData";
 import AppBar from "./AppBar";
@@ -23,7 +21,6 @@ export default function RecordPage({ tab }: { tab: RecordOnlyTab }) {
 }
 
 async function RecordData({ tab }: { tab: RecordOnlyTab }) {
-  const cookieStore = await cookies();
-  if (!isSignedIn(cookieStore.get(SESSION_COOKIE)?.value)) redirect("/sign-in");
+  await officerPage();
   return <RecordTab tab={tab} data={await getSeasonData()} persistent={getRecordStore().kind === "database"} />;
 }

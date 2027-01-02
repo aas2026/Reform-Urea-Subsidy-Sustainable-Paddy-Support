@@ -28,3 +28,21 @@ export function getSql(): NeonQueryFunction<false, false> {
   sql ??= neon(databaseUrl());
   return sql;
 }
+
+/**
+ * Runs a set-up step (creating a table) once and shares it between callers.
+ * A failed try is forgotten, so a dropped connection cannot block later ones.
+ */
+export function once(step: () => Promise<unknown>): () => Promise<unknown> {
+  let ready: Promise<unknown> | undefined;
+  return () => {
+    if (!ready) {
+      const attempt = step();
+      ready = attempt;
+      attempt.catch(() => {
+        if (ready === attempt) ready = undefined;
+      });
+    }
+    return ready;
+  };
+}

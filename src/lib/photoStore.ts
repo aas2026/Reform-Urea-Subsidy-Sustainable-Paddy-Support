@@ -3,7 +3,7 @@
  * Neon table photo_cases when DATABASE_URL is set (photos as base64 JPEG in a
  * jsonb column, fine for a prototype), otherwise in memory.
  */
-import { getSql } from "@/lib/db";
+import { getSql, once } from "@/lib/db";
 import type { AiStatus, PhotoCase, Reading } from "@/lib/photo";
 import type { GrowthStage } from "@/data/photo";
 
@@ -66,9 +66,8 @@ const fromRow = (r: Row): PhotoCase => ({
 });
 
 function databaseStore(): PhotoStore {
-  let ready: Promise<unknown> | undefined;
   const sql = () => getSql();
-  const ensure = () => (ready ??= sql().query(CREATE_PHOTO_TABLE_SQL));
+  const ensure = once(() => sql().query(CREATE_PHOTO_TABLE_SQL));
   return {
     kind: "database",
     async list(plotId) {
